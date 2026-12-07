@@ -1,0 +1,15 @@
+# Zeitdaten gehören nie ins Repository.
+# Ein Ordner "data" neben PYT.pyw ist der Datenordner einer tragbaren Installation.
+/data/
+*.log
+
+# Von Python erzeugt
+__pycache__/
+*.pyc
+
+# Von Setup-bauen.bat erzeugt: Werkzeuge und Zwischenstände, fertige Setup-Datei
+/build/
+/dist/
+
+# Editor
+.vscode/
