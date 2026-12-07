@@ -209,7 +209,7 @@ class HotkeyManager:
         self._thread_id = None
         self._api = None
         self._status: dict = {}
-        self._last_fire = 0.0
+        self._last_fire: float | None = None   # None: noch kein Druck seit dem Start
 
     # ------------------------------------------------------------------
 
@@ -328,7 +328,9 @@ class HotkeyManager:
 
     def _fire(self, name: str) -> None:
         now = time.monotonic()
-        if now - self._last_fire < DEBOUNCE_SECONDS:
+        # Die Uhr zählt ab dem Start des Computers. Darum ist «noch nie gedrückt» kein Zeitpunkt,
+        # sonst ginge kurz nach dem Hochfahren der erste Druck verloren.
+        if self._last_fire is not None and now - self._last_fire < DEBOUNCE_SECONDS:
             return
         self._last_fire = now
         try:

@@ -8,6 +8,7 @@ Anmelden, Reagieren, Entprellen, Abmelden.
 from __future__ import annotations
 
 import queue
+from unittest import mock
 import unittest
 
 from pyt import hotkey
@@ -123,6 +124,13 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(self.pressed.get(timeout=2), "primary")
         with self.assertRaises(queue.Empty):
             self.pressed.get(timeout=0.3)
+
+    def test_first_press_counts_even_right_after_the_computer_started(self):
+        # Die Uhr für die Prellsperre zählt ab dem Start des Computers; kurz danach ist sie noch klein.
+        self.manager.configure({"primary": "F13"})
+        with mock.patch.object(hotkey.time, "monotonic", return_value=0.1):
+            self.api.press(1)
+            self.assertEqual(self.pressed.get(timeout=2), "primary")
 
     def test_key_taken_by_another_program_is_reported(self):
         self.api.failing = {0x7C: hotkey.ERROR_HOTKEY_ALREADY_REGISTERED}

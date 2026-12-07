@@ -82,7 +82,7 @@ class LicenseTests(unittest.TestCase):
         # Gekürzte und umgewandelte Schriften sind nach der Open Font License «Modified Versions».
         # Der geschützte Name «Lilita One» darf dann nicht ihr Name sein; Urheber und Lizenz bleiben drin.
         fonts = ROOT / "web" / "fonts"
-        self.assertEqual(sorted(p.name for p in fonts.glob("*lilita*")), [])
+        self.assertEqual([p.name for p in fonts.iterdir() if "lilita" in p.name.lower() and p.suffix != ".txt"], [])
         for name in ("pyt-display.ttf", "pyt-counter.ttf"):
             table = font_names(fonts / name)
             self.assertTrue(table[1].startswith("PYT "), name)
