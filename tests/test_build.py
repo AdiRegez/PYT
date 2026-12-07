@@ -101,6 +101,12 @@ class WorkflowTests(unittest.TestCase):
         # Ein im Browser angelegter Eintrag bekommt die Dateien angehängt statt einen Fehler.
         self.assertIn("gh release upload", self.text)
 
+    def test_installer_paths_use_backslashes(self):
+        # makensis unter Windows findet bei «${PAYLOAD}/*.*» keine Dateien; «\\» geht auf beiden Systemen.
+        installer = (ROOT / "packaging" / "windows" / "installer.nsi").read_text(encoding="utf-8")
+        self.assertNotRegex(installer, r"\$\{[A-Z_]+\}/")
+        self.assertIn('File /r "${PAYLOAD}\\*.*"', installer)
+
     def test_no_tabs(self):
         # YAML erlaubt keine Tabulatoren zum Einrücken.
         self.assertNotIn("\t", self.text)

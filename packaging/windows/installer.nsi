@@ -58,8 +58,8 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !include "FileFunc.nsh"
 !include "Sections.nsh"
 
-!define MUI_ICON "${ASSETS}/pyt.ico"
-!define MUI_UNICON "${ASSETS}/pyt.ico"
+!define MUI_ICON "${ASSETS}\pyt.ico"
+!define MUI_UNICON "${ASSETS}\pyt.ico"
 !define MUI_ABORTWARNING
 !define MUI_ABORTWARNING_TEXT "Die Installation von PYT abbrechen?"
 !ifdef WIZARD_IMAGE
@@ -133,7 +133,8 @@ Section "PYT (Programm und Eintrag im Startmenü)" SecMain
   RMDir /r "$INSTDIR\lizenzen"
 
   SetOutPath "$INSTDIR"
-  File /r "${PAYLOAD}/*.*"
+  ; Rückwärtsstrich: makensis unter Windows findet mit «/» vor dem Sternchen keine Dateien; unter Linux wandelt es «\» selbst um.
+  File /r "${PAYLOAD}\*.*"
   WriteUninstaller "$INSTDIR\PYT-entfernen.exe"
 
   CreateShortCut "$SMPROGRAMS\PYT.lnk" "$INSTDIR\PYT.exe" "" "$INSTDIR\PYT.exe" 0 "" "" "PYT – Punch Your Time"
