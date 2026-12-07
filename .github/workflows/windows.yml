@@ -1,0 +1,135 @@
+# Baut PYT auf einem Windows-Rechner von GitHub und prüft das Ergebnis.
+#
+# Bei jedem Hochladen auf «main»: Tests mit Python 3.11, 3.12 und 3.13, dann PYT.exe, Setup-Datei und
+# tragbare Fassung bauen, die Setup-Datei einrichten, prüfen und wieder entfernen. Die fertigen Dateien
+# liegen danach beim Lauf unter «Artifacts» zum Herunterladen bereit (30 Tage lang).
+#
+# Eine Version unter «Releases» mit beiden Dateien entsteht auf einem von drei Wegen:
+# - im Browser: «Actions» → «Windows» → «Run workflow», Häkchen «Als Version veröffentlichen» setzen.
+#   Der Tag heisst dann «v» plus die Version aus pyt/__init__.py, z. B. «v2.1.0b3»;
+# - im Browser über «Releases» → «Draft a new release» mit einem neuen Tag: Der Bau hängt die Dateien an;
+# - mit Git: einen Tag wie «v2.1.0b3» hochladen.
+# Endet die Version auf a1, b1, rc1 usw., ist es eine Vorabversion (Beta).
+
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Als Version veröffentlichen (Tag «v» + Version aus pyt/__init__.py)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  # Meldungen der Tests und des Bauskripts enthalten Umlaute und Zeichen wie «→».
+  PYTHONIOENCODING: utf-8
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests mit Python ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Automatische Tests
+        run: python -m unittest discover -s tests -t . -v
+
+  build:
+    name: PYT.exe und Setup-Datei bauen
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # nur für den Eintrag unter «Releases», wenn eine Version veröffentlicht wird
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Tag passt zur Version im Programm
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $init = Get-Content pyt/__init__.py -Raw
+          $version = [regex]::Match($init, '__version__ = "([^"]+)"').Groups[1].Value
+          if ("v$version" -ne $env:TAG) {
+            throw "Der Tag $env:TAG passt nicht zur Version $version in pyt/__init__.py (erwartet: v$version)."
+          }
+
+      - name: PyInstaller laden
+        run: python -m pip install --disable-pip-version-check "pyinstaller>=6.6"
+
+      - name: NSIS bereitstellen
+        shell: pwsh
+        run: |
+          $found = (Get-Command makensis -ErrorAction SilentlyContinue) -or (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -or (Test-Path "$env:ProgramFiles\NSIS\makensis.exe")
+          if (-not $found) { choco install nsis -y --no-progress }
+
+      - name: Bauen (mit Probelauf des verpackten Programms)
+        run: python packaging/windows/build.py --skip-tests --strict
+
+      - name: Setup-Datei einrichten, prüfen und entfernen
+        shell: pwsh
+        run: ./packaging/windows/installer-test.ps1
+
+      - name: Dateien zum Herunterladen bereitstellen
+        uses: actions/upload-artifact@v7
+        with:
+          name: PYT-windows
+          path: |
+            dist/PYT-Setup-*.exe
+            dist/PYT-*-windows-tragbar.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Eintrag unter «Releases» anlegen
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $init = Get-Content pyt/__init__.py -Raw
+          $version = [regex]::Match($init, '__version__ = "([^"]+)"').Groups[1].Value
+          $fromTag = $env:GITHUB_REF -like 'refs/tags/*'
+          $tag = if ($fromTag) { $env:TAG } else { "v$version" }
+          $files = @(Get-ChildItem dist -Filter 'PYT-Setup-*.exe') + @(Get-ChildItem dist -Filter 'PYT-*-windows-tragbar.zip')
+          $beta = $tag -match '(a|b|rc)\d+$'
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Schon angelegt (z. B. im Browser über «Draft a new release»): nur die Dateien anhängen.
+            gh release upload $tag $files.FullName --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Die Dateien liessen sich nicht an $tag anhängen." }
+            if ($beta) { gh release edit $tag --prerelease }
+          } else {
+            $options = @('--title', "PYT $tag", '--notes-file', 'packaging/windows/release-notes.md')
+            # Bei einem hochgeladenen Tag muss er schon bestehen; von Hand gestartet, entsteht er auf diesem Stand.
+            if ($fromTag) { $options += '--verify-tag' } else { $options += @('--target', $env:GITHUB_SHA) }
+            if ($beta) { $options += '--prerelease' }
+            gh release create $tag $files.FullName @options
+            if ($LASTEXITCODE -ne 0) { throw "Der Eintrag $tag unter «Releases» liess sich nicht anlegen." }
+          }
+          Write-Host "Veröffentlicht: $tag"
+          exit 0
