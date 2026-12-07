@@ -1,0 +1,3232 @@
+/* PYT – Punch Your Time
+ *
+ * Gestaltung: ein Comic von früher. Papier in Creme, Tusche in Dunkelblau, dazu
+ * Orange, Rot, Senfgelb und Petrol. Vier Dinge tragen das Bild:
+ *
+ * - Tuschelinien und Schlagschatten. Karten und Tasten haben einen kräftigen
+ *   Rand und einen harten Schatten nach rechts unten, wie gedruckt.
+ * - Orange heisst «die Uhr läuft». Beim Einstempeln läuft das grosse Feld mit dem
+ *   Zählwerk orange voll, mit Strahlen wie auf einem alten Plakat.
+ * - Tasten stehen heraus und geben beim Drücken nach. Die Stempeltaste rastet ein,
+ *   solange die Uhr läuft.
+ * - Die Uhrfigur aus dem Logo: Sie zeigt bei einer Erinnerung auf dich (frei nach
+ *   dem Werbeplakat mit Onkel Sam von 1917) und tanzt, wenn das Tagessoll erreicht ist.
+ *
+ * Uhrzeiten, die die Uhr gestempelt hat, stehen in Dunkelblau; Zeiten, die von Hand
+ * eingetragen oder geändert wurden, in Rot.
+ *
+ * Alle Schriften und Bilder liegen im Programmordner. Es wird nichts aus dem
+ * Internet geladen.
+ */
+
+/* ------------------------------------------------------------------ Schriften */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin-variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Die Comic-Schrift hat einen einzigen, kräftigen Schnitt. Er gilt für jedes verlangte Gewicht,
+   damit der Browser nichts künstlich fettet. «PYT Display» ist eine gekürzte Fassung der Lilita One;
+   weil deren Name geschützt ist, heisst sie anders (SIL Open Font License, web/fonts/Lilita-OFL.txt). */
+@font-face {
+  font-family: "PYT Display";
+  src: url("../fonts/pyt-display.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------- Farben */
+
+:root {
+  color-scheme: light dark;
+
+  /* Flächen */
+  --page: #f4e7c5;
+  --card: #fff8e6;
+  --card-soft: #f8ecca;
+  --track: #ecdcb2;
+  --rule: #e0cf9f;
+  --edge: #8a7a55;
+  --field: #fffdf5;
+
+  /* Schrift */
+  --ink: #1f2a4a;
+  --ink-soft: #4f5670;
+
+  /* Orange: die Uhr läuft (die Namen stammen aus der früheren, gelben Gestaltung) */
+  --butter: #f7a233;
+  --butter-hover: #f9b558;
+  --butter-soft: #fbe0b0;
+  --butter-deep: #c96f10;
+  --on-butter: #1f2a4a;
+  --glow-a: rgba(246, 195, 67, 0.55);
+  --glow-b: rgba(216, 64, 42, 0.28);
+
+  /* Kacheln und ruhige Flächen */
+  --mint: #cfe8dc;
+  --sky: #cfe2f3;
+  --lilac: #e6dcf2;
+  --peach: #f9d3b8;
+
+  /* Tasten: Rand, Sockel, eingerastet */
+  --line: #1f2a4a;
+  --key-line: #1f2a4a;
+  --slab: #1f2a4a;
+  --latched: #1f2a4a;
+  --on-latched: #fff6dc;
+
+  /* Stempel und Zustände */
+  --stamp-ink: #1f2a4a;
+  --red-ink: #b8321f;
+  --red-key: #c8371f;
+  --lamp-on: #1e9e62;
+  --lamp-off: #b9aa85;
+  --counter-dim: #86785a;
+
+  /* Diagramme */
+  --chart: #1f2a4a;
+  --muted-mark: #91835f;
+  --grid: #eadbb0;
+  --axis: #cdbd92;
+
+  /* Comic: Raster im Papier, Schlagschatten, Plakatfarben */
+  --dots: rgba(31, 42, 74, 0.07);
+  --shadow: #1f2a4a;
+  --teal: #2a9d8f;
+  --mustard: #f6c343;
+  --poster-red: #d8402a;
+
+  --focus: #1f2a4a;
+  --float: 8px 8px 0 var(--shadow);
+
+  --font-text: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-display: "PYT Display", "Segoe UI Black", "Arial Black", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #161b2c;
+    --card: #20273d;
+    --card-soft: #29314b;
+    --track: #2b3452;
+    --rule: #384263;
+    --edge: #8f97b5;
+    --field: #141929;
+
+    --ink: #fff3d6;
+    --ink-soft: #c3c6d6;
+
+    --butter-soft: #4b3512;
+    --butter-deep: #a2590d;
+
+    --mint: #1f3d38;
+    --sky: #22344f;
+    --lilac: #332d4f;
+    --peach: #4a3024;
+
+    --line: #fff3d6;
+    --key-line: #0a0e1a;
+    --slab: #0a0e1a;
+    --latched: #fff3d6;
+    --on-latched: #1f2a4a;
+
+    --stamp-ink: #fff3d6;
+    --red-ink: #ff9d87;
+    --lamp-on: #3ccb86;
+    --lamp-off: #5e6788;
+    --counter-dim: #8e96b4;
+
+    --chart: #fff3d6;
+    --muted-mark: #7b83a2;
+    --grid: #2c3553;
+    --axis: #485273;
+
+    --dots: rgba(255, 243, 214, 0.05);
+    --shadow: #0a0e1a;
+
+    --focus: #fff3d6;
+  }
+
+  /* Orange Flächen und Plakate sehen in beiden Darstellungen gleich aus: dunkle Schrift auf hellem Grund. */
+  .machine.is-on,
+  .notice--break,
+  .notice--party {
+    --card: #fff8e6;
+    --card-soft: #f8ecca;
+    --track: #ecdcb2;
+    --rule: #e0cf9f;
+    --edge: #8a7a55;
+    --field: #fffdf5;
+    --ink: #1f2a4a;
+    --ink-soft: #4f5670;
+    --butter-soft: #fbe0b0;
+    --line: #1f2a4a;
+    --key-line: #1f2a4a;
+    --slab: #1f2a4a;
+    --latched: #1f2a4a;
+    --on-latched: #fff6dc;
+    --red-ink: #b8321f;
+    --lamp-on: #1e9e62;
+    --lamp-off: #b9aa85;
+    --focus: #1f2a4a;
+  }
+}
+
+/* ----------------------------------------------------------------- Grundlagen */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 var(--font-text);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--butter);
+  color: var(--on-butter);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Die Schrift für Überschriften, Uhrzeiten und grosse Zahlen. */
+.brand__name,
+.view-title,
+.counter,
+.machine__today strong,
+.punch__label,
+.timecard__date,
+.timecard__total-value,
+.stamp,
+.panel__title,
+.dialog__title,
+.hero-figure,
+.tile dd,
+.program__name,
+.hits__day,
+.notice__title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--page);
+  border-radius: 0 0 14px 14px;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+.masthead,
+.notices,
+main {
+  width: min(1200px, 100%);
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+main {
+  padding-bottom: 80px;
+}
+
+.view-title {
+  margin: 14px 0 26px;
+  font-size: clamp(2.5rem, 5.4vw, 3.75rem);
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.lead {
+  max-width: 64ch;
+  margin-bottom: 22px;
+  font-size: 1.125rem;
+}
+
+.empty {
+  padding: 12px 0;
+  color: var(--ink-soft);
+}
+
+.noscript {
+  margin: 24px;
+  padding: 16px;
+  background: var(--card);
+  border-radius: 16px;
+}
+
+/* ------------------------------------------------------------------ Kopfzeile */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding-block: 22px 18px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand__mark {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+.brand__text {
+  display: grid;
+}
+
+.brand__name {
+  font-size: 1.875rem;
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.brand__tag {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.nav a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  background: var(--track);
+}
+
+.nav a[aria-current="page"] {
+  background: var(--latched);
+  color: var(--on-latched);
+}
+
+.mini-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 18px 0 14px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.mini-status.is-on {
+  background: var(--butter);
+  border-color: var(--key-line);
+  color: var(--on-butter);
+}
+
+/* ---------------------------------------------------------------------- Lampe */
+
+.lamp {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lamp-off);
+}
+
+.lamp--on,
+.punch.is-on .lamp {
+  background: var(--lamp-on);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp-on) 26%, transparent);
+}
+
+.mini-status.is-on .lamp {
+  background: #1e9e62;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* -------------------------------------------------------- Meldungen und Hinweise */
+
+.offline {
+  padding: 12px 24px;
+  background: var(--red-key);
+  color: #ffffff;
+  text-align: center;
+}
+
+.notices:empty {
+  display: none;
+}
+
+/* Solange eine Erinnerung offen ist, bleibt sie beim Blättern oben stehen. */
+.notices:has(.notice--break) {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding-top: 12px;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 14px;
+  padding: 18px 22px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+}
+
+.notice::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red-ink);
+}
+
+.notice__text {
+  flex: 1 1 340px;
+  max-width: 78ch;
+}
+
+.notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Erinnerung an eine Bewegungspause oder einen Arbeitsanker: ein gelber Zettel, der auffällt. */
+.notice--break {
+  margin-bottom: 22px;
+  padding: 20px 24px;
+  background: var(--butter);
+  border: 2px solid var(--key-line);
+  box-shadow: 0 6px 0 var(--slab);
+  color: var(--on-butter);
+}
+
+.notice--break::before {
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+}
+
+.notice__title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.notice__line {
+  display: block;
+}
+
+.notice--break .button {
+  background: transparent;
+}
+
+.notice--break .button:hover {
+  background: var(--butter-hover);
+}
+
+.notice--break .button--primary {
+  background: var(--card);
+}
+
+.notice--break .button--primary:hover {
+  background: var(--card-soft);
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: min(560px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 22px;
+  background: var(--latched);
+  color: var(--on-latched);
+  border-radius: 999px;
+  box-shadow: var(--float);
+  font-weight: 600;
+}
+
+.toast--error {
+  background: var(--red-key);
+  color: #ffffff;
+  border-radius: 18px;
+}
+
+/* ------------------------------------------------------- Knöpfe und Eingabefelder */
+
+/* Flacher Knopf: für alles, was nicht die Hauptsache ist. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms, transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+
+.button:hover {
+  background: var(--butter-soft);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Taste: steht auf einem Sockel und gibt beim Drücken nach. */
+.button--primary,
+.button--danger {
+  border: 2px solid var(--key-line);
+  box-shadow: 0 4px 0 var(--slab);
+  font-weight: 700;
+}
+
+.button--primary {
+  background: var(--butter);
+  color: var(--on-butter);
+}
+
+.button--primary:hover {
+  background: var(--butter-hover);
+}
+
+.button--danger {
+  background: var(--red-key);
+  color: #ffffff;
+}
+
+.button--danger:hover {
+  background: color-mix(in srgb, var(--red-key) 86%, #000000);
+}
+
+.button--primary:active,
+.button--danger:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--slab);
+}
+
+.button--quiet {
+  background: transparent;
+  border-color: transparent;
+}
+
+.button--quiet:hover {
+  background: var(--track);
+}
+
+.button--danger-text {
+  color: var(--red-ink);
+}
+
+.button--small {
+  min-height: 36px;
+  padding: 0 15px;
+  font-size: 0.9375rem;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--track);
+  color: var(--ink);
+}
+
+.icon-button--danger:hover {
+  background: color-mix(in srgb, var(--red-ink) 14%, transparent);
+  color: var(--red-ink);
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 600 1rem/1 var(--font-text);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--butter-soft);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--latched);
+  color: var(--on-latched);
+}
+
+input[type="text"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  background: var(--field);
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+  color: var(--ink);
+  font: 400 1.0625rem/1.3 var(--font-text);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--line);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--latched);
+}
+
+input[type="color"] {
+  width: 48px;
+  height: 40px;
+  padding: 2px;
+  background: var(--field);
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+}
+
+label,
+legend {
+  font-weight: 600;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.field--grow {
+  flex: 1 1 240px;
+  margin-bottom: 0;
+}
+
+.field__with-unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field__with-unit input {
+  width: 6.5em;
+}
+
+.field-hint {
+  max-width: 68ch;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.field-state {
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.field-state.is-neutral {
+  color: var(--ink-soft);
+}
+
+.field-state.is-ok {
+  color: var(--ink);
+}
+
+.field-state.is-ok::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--lamp-on);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp-on) 26%, transparent);
+}
+
+.form-error {
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--red-ink) 10%, transparent);
+  border-radius: 14px;
+  color: var(--red-ink);
+  font-weight: 600;
+}
+
+.form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.check label {
+  font-weight: 500;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.quick-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.quick-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.quick-add--wide {
+  flex-wrap: wrap;
+  align-items: end;
+  max-width: 620px;
+  margin: 0 0 20px;
+}
+
+.swatch {
+  flex: none;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--swatch, var(--muted-mark));
+}
+
+.swatch--large {
+  width: 20px;
+  height: 20px;
+}
+
+.project-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 11px;
+  background: var(--track);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--sun {
+  background: var(--butter);
+  color: var(--on-butter);
+}
+
+mark {
+  padding: 0 3px;
+  background: var(--butter);
+  border-radius: 5px;
+  color: var(--on-butter);
+}
+
+/* ---------------------------------------------------------------------- Dialog */
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 28px 30px 30px;
+  background: var(--card);
+  border: 2px solid var(--key-line);
+  border-radius: 28px;
+  color: var(--ink);
+  box-shadow: 0 8px 0 var(--slab), var(--float);
+}
+
+.dialog--small {
+  width: min(450px, calc(100vw - 32px));
+}
+
+.dialog--wide {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.dialog::backdrop {
+  background: rgba(18, 18, 20, 0.5);
+}
+
+.dialog__title {
+  margin-bottom: 16px;
+  font-size: 1.875rem;
+  font-stretch: 90%;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.dialog__text {
+  margin-bottom: 16px;
+  white-space: pre-line;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+}
+
+.dialog .field-hint {
+  min-height: 1.4em;
+  margin: -6px 0 14px;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.swatch-choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.swatch-choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.swatch-choice .swatch--large {
+  width: 32px;
+  height: 32px;
+}
+
+.swatch-choice input:checked + .swatch--large {
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--ink);
+}
+
+.swatch-choice input:focus-visible + .swatch--large,
+.swatch-choice--custom input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 7px;
+}
+
+.swatch-choice--custom span {
+  padding: 4px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.swatch-choice--custom input:checked + span {
+  background: var(--latched);
+  color: var(--on-latched);
+}
+
+/* ----------------------------------------------------------------- Stempeluhr */
+
+.punch-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Das grosse Feld mit Zählwerk und Stempeltaste. Ruhig, solange ausgestempelt ist.
+   Beim Einstempeln läuft es gelb voll, ausgehend von der Taste. */
+.machine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 30px 30px 28px;
+  background: var(--track);
+  border-radius: 36px;
+  transition: color 200ms 120ms;
+}
+
+.machine::before,
+.machine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.machine::before {
+  background: var(--butter);
+  clip-path: circle(0% at 20% 54%);
+  transition: clip-path 640ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.machine.is-on::before {
+  clip-path: circle(150% at 20% 54%);
+}
+
+/* Solange die Uhr läuft, wandert ein Hauch Pfirsich und Rosa durchs Gelb. */
+.machine::after {
+  inset: -30%;
+  background:
+    radial-gradient(34% 30% at 78% 22%, var(--glow-a), transparent 72%),
+    radial-gradient(30% 28% at 88% 74%, var(--glow-b), transparent 72%);
+  opacity: 0;
+  transition: opacity 900ms 200ms;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+.machine.is-on::after {
+  opacity: 1;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) rotate(0deg);
+  }
+
+  to {
+    transform: translate3d(5%, 6%, 0) rotate(8deg);
+  }
+}
+
+.machine.is-on {
+  color: var(--on-butter);
+}
+
+.machine__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -0.04em;
+  color: inherit;
+  font-size: clamp(4rem, 9.6vw, 7rem);
+  font-stretch: 76%;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.92;
+}
+
+.counter__pair {
+  display: inline-flex;
+}
+
+.counter__digit {
+  min-width: 0.47em;
+  text-align: center;
+}
+
+.counter__colon {
+  display: grid;
+  gap: 0.2em;
+  justify-items: center;
+  width: 0.26em;
+}
+
+.counter__colon::before,
+.counter__colon::after {
+  content: "";
+  width: 0.12em;
+  height: 0.12em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.counter.is-idle {
+  color: var(--counter-dim);
+}
+
+.machine__today {
+  display: grid;
+  justify-items: end;
+  margin-left: auto;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.machine__today strong {
+  font-size: 2.125rem;
+  font-stretch: 85%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.machine__state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.5em;
+  margin-block: 18px 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Die Stempeltaste: steht heraus, solange ausgestempelt ist, und rastet beim Einstempeln ein. */
+.punch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 92px;
+  margin-bottom: 9px;
+  padding: 12px 28px;
+  background: var(--butter);
+  border: 2.5px solid var(--key-line);
+  border-radius: 26px;
+  box-shadow: 0 8px 0 var(--slab);
+  color: var(--on-butter);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 160ms;
+}
+
+.punch:hover {
+  background: var(--butter-hover);
+}
+
+.punch:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 var(--slab);
+}
+
+.punch .lamp {
+  width: 18px;
+  height: 18px;
+  background: color-mix(in srgb, var(--on-butter) 32%, var(--butter));
+}
+
+.punch.is-on {
+  background: var(--latched);
+  box-shadow: 0 2px 0 var(--slab);
+  color: var(--on-latched);
+  transform: translateY(6px);
+}
+
+.punch.is-on:hover {
+  background: color-mix(in srgb, var(--latched) 88%, #808080);
+}
+
+.punch.is-on:active {
+  transform: translateY(8px);
+  box-shadow: none;
+}
+
+.punch__text {
+  display: grid;
+  gap: 2px;
+}
+
+.punch__label {
+  font-size: 2.125rem;
+  font-stretch: 88%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.punch__hint {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.punch__hint:empty {
+  display: none;
+}
+
+.machine__hint {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.machine__hint:empty {
+  display: none;
+}
+
+.machine__block {
+  margin-top: 24px;
+}
+
+.machine__label {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 1rem/1.3 var(--font-text);
+}
+
+.machine__textarea {
+  border-radius: 18px;
+}
+
+.machine__textarea:disabled {
+  background: transparent;
+  border-style: dashed;
+}
+
+.machine__textarea::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.machine__saved {
+  display: block;
+  min-height: 1.3em;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 10px;
+}
+
+/* Projekttasten: ein Druck stempelt auf dieses Projekt um. */
+.key {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 56px;
+  padding: 8px 16px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--font-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 90ms ease-out, background-color 120ms;
+}
+
+.key:hover {
+  background: var(--butter-soft);
+}
+
+.key:active {
+  transform: translateY(2px);
+}
+
+.key.is-on {
+  background: var(--latched);
+  color: var(--on-latched);
+}
+
+.key__strip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.key.is-on .key__strip {
+  box-shadow: 0 0 0 2px var(--on-latched);
+}
+
+.key__name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.key__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Stempelkarte */
+
+.timecard {
+  padding: 26px 28px 24px;
+  /* Abgeschnittene Ecke oben rechts, wie bei der Lochkarte im Logo. */
+  background: linear-gradient(225deg, transparent 28px, var(--card) 28.5px);
+  border-radius: 28px 0 28px 28px;
+  /* Feine Linie rundherum, die auch der schrägen Ecke folgt. */
+  filter: drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule)) drop-shadow(0 1px 0 var(--rule))
+    drop-shadow(0 -1px 0 var(--rule));
+}
+
+.timecard__head {
+  padding: 0 26px 14px 0;
+  border-bottom: 2px solid var(--ink);
+}
+
+.timecard__date {
+  font-size: 1.875rem;
+  font-stretch: 90%;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.timecard__table .timecard__sum th,
+.timecard__table .timecard__sum td {
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.timecard__total-value {
+  font-size: 1.75rem;
+  font-stretch: 85%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.timecard__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.timecard__table th {
+  padding: 12px 12px 6px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.timecard__table td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.timecard__table th:first-child,
+.timecard__table td:first-child {
+  padding-left: 10px;
+}
+
+.timecard__time {
+  width: 4.3em;
+  white-space: nowrap;
+}
+
+/* Ein Stempel: leicht schief, wie von der Uhr aufs Papier gedrückt. */
+.stamp {
+  display: inline-block;
+  color: var(--stamp-ink);
+  font-size: 1.3125rem;
+  font-stretch: 85%;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--shift, 0));
+}
+
+.stamp--hand {
+  color: var(--red-ink);
+}
+
+.timecard__row.is-new .stamp {
+  animation: stamp-down 320ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--tilt, 0deg) - 5deg)) scale(1.7);
+  }
+}
+
+.timecard__duration {
+  width: 4.2em;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.timecard__note {
+  display: block;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.3 var(--font-text);
+  white-space: normal;
+}
+
+.timecard__note--warn {
+  color: var(--red-ink);
+  font-weight: 600;
+}
+
+.timecard__what {
+  overflow-wrap: anywhere;
+}
+
+.timecard__comment {
+  display: block;
+  margin-top: 2px;
+  white-space: pre-line;
+}
+
+.timecard__project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+
+.timecard__hand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--red-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timecard__legend {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.swatch--red {
+  --swatch: var(--red-ink);
+}
+
+.timecard__table .timecard__actions {
+  width: 1%;
+  padding-right: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.timecard__row.is-running {
+  background: var(--butter-soft);
+}
+
+/* Der Abschnitt, zu dem die Suche geführt hat. */
+.timecard__row.is-found {
+  background: var(--butter-soft);
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+
+.running-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 0 2px;
+  font-weight: 700;
+}
+
+.timecard__empty {
+  max-width: 46ch;
+  padding: 26px 0 8px;
+  color: var(--ink-soft);
+}
+
+.timecard__summary {
+  margin-top: 22px;
+}
+
+.timecard__subhead {
+  margin-bottom: 8px;
+  font: 700 1rem/1.3 var(--font-text);
+}
+
+/* Schmaler Balken: wie sich der Tag auf die Projekte verteilt. Die Zahlen stehen in der Liste darunter. */
+.split-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.split-bar__part {
+  flex: 1 1 0;
+  min-width: 3px;
+  background: var(--swatch);
+}
+
+.split-bar__part:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.split-bar__part:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.split-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 24px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.split-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.split-list__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.split-list__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.timecard__foot {
+  margin-top: 22px;
+}
+
+/* -------------------------------------------------------------- Blätter und Felder */
+
+.sheet,
+.panel {
+  padding: 28px 32px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+}
+
+.panel {
+  margin-bottom: 22px;
+}
+
+.panel__title {
+  margin-bottom: 14px;
+  font-size: 1.625rem;
+  font-stretch: 90%;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Auf einem Blatt sind Abschnitte durch eine feine Linie getrennt, nicht durch eigene Kästen. */
+.sheet .panel {
+  margin: 26px 0 0;
+  padding: 24px 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+}
+
+.sheet .panel:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.plain-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.plain-table th,
+.plain-table td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.plain-table thead th {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.plain-table .is-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- Auswertung */
+
+.report {
+  transition: opacity 120ms;
+}
+
+.report.is-loading {
+  opacity: 0.5;
+}
+
+.report__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 22px;
+}
+
+.hero-figure {
+  font-size: clamp(4rem, 9vw, 6.5rem);
+  font-stretch: 78%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+
+.report__hero-text {
+  max-width: 44ch;
+  padding-bottom: 6px;
+  font-size: 1.125rem;
+}
+
+.report__export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 26px;
+}
+
+.ranked {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ranked th,
+.ranked td {
+  padding: 11px 14px 11px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ranked .ranked__name {
+  width: 32%;
+  overflow-wrap: anywhere;
+}
+
+.ranked .ranked__bar {
+  width: 44%;
+}
+
+/* Balken: gelb mit dunklem Rand, links am Anfang verankert. */
+.ranked__fill {
+  display: block;
+  height: 16px;
+  min-width: 4px;
+  background: var(--butter);
+  border: 1.5px solid var(--key-line);
+  border-radius: 0 8px 8px 0;
+}
+
+.ranked .ranked__value,
+.ranked .ranked__share {
+  width: 1%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ranked .ranked__value {
+  font-weight: 700;
+}
+
+.ranked .ranked__share {
+  padding-right: 0;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------- Säulendiagramm */
+
+.chart {
+  position: relative;
+  margin: 0;
+}
+
+.chart__plot {
+  position: relative;
+  margin-left: 46px;
+  padding-top: 26px;
+}
+
+.chart__grid {
+  position: absolute;
+  top: 26px;
+  right: 0;
+  left: 0;
+  height: 180px;
+}
+
+.chart__gridline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--grid);
+}
+
+.chart__gridline:first-child {
+  border-top-color: var(--axis);
+}
+
+.chart__tick {
+  position: absolute;
+  right: 100%;
+  margin-right: 8px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.chart__slots {
+  position: relative;
+  display: flex;
+}
+
+.chart__slot {
+  flex: 1 1 0;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.chart--selectable .chart__slot {
+  cursor: pointer;
+}
+
+.chart__column {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 180px;
+}
+
+.chart__bar {
+  position: relative;
+  width: min(34px, 72%);
+  background: var(--butter);
+  border: 1.5px solid var(--key-line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+/* Ein Tag ohne Zeit hat keine Säule, auch keinen Rand. */
+.chart__bar[data-empty] {
+  border: 0;
+}
+
+.chart__slot:hover .chart__bar,
+.chart__slot:focus-visible .chart__bar {
+  background: var(--butter-hover);
+}
+
+/* Wochenleiste: Der gewählte Tag ist gelb, die anderen treten zurück. */
+.chart--selectable .chart__bar {
+  background: var(--card-soft);
+  border-color: var(--edge);
+}
+
+.chart--selectable .chart__slot:hover .chart__bar,
+.chart--selectable .chart__slot:focus-visible .chart__bar {
+  background: var(--butter-soft);
+}
+
+.chart--selectable .is-selected .chart__bar,
+.chart--selectable .is-selected:hover .chart__bar {
+  background: var(--butter);
+  border-color: var(--key-line);
+}
+
+.chart__value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.chart__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 40px;
+  padding-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.chart__label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.is-selected .chart__label {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.chart__tooltip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  padding: 8px 13px;
+  background: var(--latched);
+  border-radius: 12px;
+  color: var(--on-latched);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.chart__tooltip strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chart__details {
+  margin-top: 6px;
+}
+
+.chart__details summary {
+  width: fit-content;
+  padding: 4px 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart__details table {
+  max-width: 420px;
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------------ Suche */
+
+.search {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 8px;
+  max-width: 460px;
+  margin-left: auto;
+}
+
+.search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 18px;
+  border-radius: 999px;
+}
+
+.hits__summary {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.hits__day {
+  margin: 24px 0 4px;
+  font-size: 1.375rem;
+  font-stretch: 90%;
+  font-weight: 800;
+}
+
+.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.hit {
+  display: grid;
+  grid-template-columns: 8.2em 3.4em minmax(0, 1fr);
+  gap: 2px 16px;
+  align-items: baseline;
+  padding: 12px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hit:hover {
+  background: var(--butter-soft);
+}
+
+.hit__time,
+.hit__duration {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hit__time {
+  font-weight: 700;
+}
+
+.hit__duration {
+  font-weight: 600;
+}
+
+.hit__what {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ----------------------------------------------------------------------- Pausen */
+
+.breaks {
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) 7fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.today__state {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  background: var(--track);
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.today__state .lamp {
+  margin-top: 6px;
+}
+
+.today__state.is-on {
+  background: var(--butter-soft);
+}
+
+.plan {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.plan__item {
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.plan__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.plan__what {
+  overflow-wrap: anywhere;
+}
+
+.plan__kind {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.plan__item.is-past {
+  color: var(--ink-soft);
+}
+
+.plan__item.is-past .plan__time {
+  font-weight: 500;
+}
+
+/* Drei Zahlen auf drei Pastellkacheln. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.tile {
+  padding: 14px 16px;
+  background: var(--mint);
+  border-radius: 20px;
+}
+
+.tile:nth-child(2) {
+  background: var(--peach);
+}
+
+.tile:nth-child(3) {
+  background: var(--sky);
+}
+
+.tile dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tile dd {
+  margin: 8px 0 0;
+  font-size: 2.25rem;
+  font-stretch: 85%;
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.subhead {
+  margin: 24px 0 8px;
+  font: 700 1rem/1.3 var(--font-text);
+}
+
+.subhead__hint {
+  margin: -4px 0 10px;
+}
+
+.sheet .toolbar:last-child,
+.sheet .check:last-child {
+  margin-bottom: 0;
+}
+
+.program-list {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.program {
+  padding: 20px 22px 18px;
+  background: var(--card-soft);
+  border: 1.5px solid transparent;
+  border-radius: 22px;
+}
+
+.program.is-active {
+  background: var(--butter-soft);
+  border-color: var(--butter-deep);
+}
+
+.program__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.program__name {
+  margin-right: 4px;
+  font-size: 1.5rem;
+  font-stretch: 90%;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.program__facts {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.program__facts li {
+  position: relative;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.program__facts li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-mark);
+}
+
+.program__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.rowline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rowline input[type="time"] {
+  flex: none;
+  width: 8.6em;
+}
+
+.rowline input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rowline__dash {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.fieldset {
+  margin-bottom: 18px;
+}
+
+.fieldset legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.fieldset .field-hint {
+  margin: 0 0 10px;
+}
+
+/* -------------------------------------------------------- Projekte, Einstellungen */
+
+.projects .projects__name {
+  font-weight: 600;
+}
+
+.projects .projects__name .swatch {
+  margin-right: 10px;
+  vertical-align: -1px;
+}
+
+.projects .projects__actions {
+  width: 1%;
+  padding-right: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.archive {
+  margin-top: 26px;
+}
+
+.archive summary {
+  width: fit-content;
+  padding: 4px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings input[type="text"] {
+  width: min(22em, 100%);
+}
+
+.path {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: var(--card-soft);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.settings p + p {
+  margin-top: 8px;
+}
+
+.settings__quit {
+  margin: 20px 0 0;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+}
+
+.about__mark {
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+
+.about__text {
+  flex: 1 1 320px;
+}
+
+/* ----------------------------------------------------------- Schmale Bildschirme */
+
+@media (max-width: 940px) {
+  .punch-layout,
+  .breaks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 1rem;
+  }
+
+  .masthead,
+  .notices,
+  main {
+    padding-inline: 14px;
+  }
+
+  .brand__tag {
+    display: none;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .nav a {
+    padding: 7px 12px;
+  }
+
+  .mini-status {
+    margin-left: auto;
+  }
+
+  .machine {
+    padding: 22px 18px 20px;
+    border-radius: 28px;
+  }
+
+  .punch {
+    min-height: 80px;
+    padding-inline: 20px;
+  }
+
+  .punch__label {
+    font-size: 1.75rem;
+  }
+
+  .timecard,
+  .sheet,
+  .panel {
+    padding: 22px 18px;
+  }
+
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  /* Jede Zeile der Stempelkarte wird zu einem kleinen Block. */
+  .timecard__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .timecard__table tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: start;
+    column-gap: 14px;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .timecard__table td,
+  .timecard__table td:first-child {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .timecard__table .timecard__what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 4px;
+  }
+
+  .timecard__table .timecard__actions {
+    width: auto;
+  }
+
+  .timecard__table .timecard__sum th {
+    grid-column: 1 / 3;
+    padding-left: 0;
+  }
+
+  .timecard__table .timecard__sum th,
+  .timecard__table .timecard__sum td {
+    padding-top: 6px;
+    border-top: 0;
+  }
+
+  .ranked .ranked__bar {
+    display: none;
+  }
+
+  .projects .projects__actions {
+    white-space: normal;
+  }
+
+  .hit {
+    grid-template-columns: auto 1fr;
+  }
+
+  .hit__what {
+    grid-column: 1 / -1;
+  }
+
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .plan__kind {
+    grid-column: 2;
+  }
+
+  .rowline {
+    flex-wrap: wrap;
+  }
+}
+
+/* ------------------------------------------------------- Rücksicht auf Einstellungen */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .lamp,
+  .swatch,
+  .key__strip,
+  .chart__bar,
+  .ranked__fill,
+  .split-bar__part,
+  .notice::before,
+  .program__facts li::before {
+    forced-color-adjust: none;
+  }
+
+  .machine::before,
+  .machine::after {
+    display: none;
+  }
+}
+
+@media print {
+  .masthead .nav,
+  .mini-status,
+  .toasts,
+  .machine,
+  .timecard__actions,
+  .timecard__foot,
+  .toolbar,
+  .report__export {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .timecard,
+  .sheet,
+  .panel {
+    filter: none;
+    background: #ffffff;
+    border: 0;
+  }
+}
+
+/* ======================================================================
+   Comic von früher: Tuschelinien, Schlagschatten, Raster und Plakate
+   ====================================================================== */
+
+body {
+  /* Druckraster im Papier */
+  background-image: radial-gradient(var(--dots) 1.3px, transparent 1.5px);
+  background-size: 13px 13px;
+}
+
+.brand__name,
+.view-title,
+.panel__title,
+.sheet__title,
+.dialog__title,
+.timecard__date,
+.timecard__total-value,
+.hero-figure,
+.counter,
+.punch__label,
+.tile dd,
+.notice__title,
+.machine__today strong,
+.program__name,
+.subhead {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.view-title {
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+  /* Titel wie auf einem Heftumschlag: orange mit Tuscheschatten */
+  color: var(--butter);
+  -webkit-text-stroke: 2px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--shadow);
+}
+
+.brand__mark {
+  width: 64px;
+  height: 64px;
+  margin: -6px 0;
+}
+
+.brand__name {
+  font-size: 2rem;
+  color: var(--butter);
+  -webkit-text-stroke: 1.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--shadow);
+}
+
+.sheet__title {
+  margin-bottom: 10px;
+  font-size: 1.625rem;
+  line-height: 1.1;
+}
+
+/* Karten: Tuscherand und Schlagschatten */
+.sheet,
+.panel,
+.notice,
+.program {
+  border: 2.5px solid var(--line);
+  box-shadow: 5px 5px 0 var(--shadow);
+}
+
+.sheet,
+.panel {
+  border-radius: 20px;
+}
+
+main > .sheet + .sheet,
+main > .sheet + .breaks {
+  margin-top: 26px;
+}
+
+.sheet .panel {
+  border: 0;
+  border-top: 2px dashed var(--rule);
+  box-shadow: none;
+}
+
+.sheet .panel:first-child {
+  border-top: 0;
+}
+
+.program {
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.program.is-active {
+  border-color: var(--line);
+}
+
+.timecard {
+  filter: drop-shadow(2.5px 0 0 var(--line)) drop-shadow(-2.5px 0 0 var(--line)) drop-shadow(0 2.5px 0 var(--line))
+    drop-shadow(0 -2.5px 0 var(--line)) drop-shadow(5px 5px 0 var(--shadow));
+}
+
+.dialog {
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgba(22, 27, 44, 0.6);
+}
+
+/* Tasten und Knöpfe */
+.button,
+.chip,
+.key,
+.mini-status {
+  border: 2.5px solid var(--line);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.button:active,
+.chip:active,
+.key:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow);
+}
+
+.button--primary,
+.button--danger {
+  border: 2.5px solid var(--key-line);
+  box-shadow: 4px 4px 0 var(--slab);
+}
+
+.button--primary:active,
+.button--danger:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--slab);
+}
+
+.button--quiet {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.button--quiet:hover {
+  border-color: var(--line);
+}
+
+.button--quiet:active {
+  box-shadow: none;
+}
+
+.chip[aria-pressed="true"],
+.key.is-on {
+  box-shadow: 1px 1px 0 var(--shadow);
+  transform: translate(2px, 2px);
+}
+
+.nav a {
+  border: 2.5px solid transparent;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  letter-spacing: 0.02em;
+}
+
+.nav a:hover {
+  border-color: var(--line);
+}
+
+.nav a[aria-current="page"] {
+  background: var(--butter);
+  border-color: var(--key-line);
+  box-shadow: 3px 3px 0 var(--slab);
+  color: var(--on-butter);
+}
+
+.toast {
+  border: 2.5px solid var(--on-latched);
+  border-radius: 14px;
+}
+
+/* Das Feld mit dem Zählwerk */
+.machine {
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+
+/* Solange die Uhr läuft: Strahlen wie auf einem alten Plakat. */
+.machine::before {
+  background:
+    repeating-conic-gradient(from 0deg at 22% 46%, rgba(255, 246, 220, 0.2) 0deg 7.5deg, transparent 7.5deg 15deg),
+    var(--butter);
+}
+
+.machine::after {
+  animation: none;
+  inset: 0;
+  background: radial-gradient(60% 50% at 22% 46%, var(--glow-a), transparent 75%);
+}
+
+.counter {
+  margin-left: 0;
+  font-size: clamp(3.1rem, 7vw, 5.25rem);
+  line-height: 1;
+}
+
+.counter__digit {
+  min-width: 0.58em;
+}
+
+.counter__colon {
+  width: 0.26em;
+}
+
+.machine.is-on .counter {
+  color: var(--card);
+  -webkit-text-stroke: 2.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--shadow);
+}
+
+.punch {
+  border-width: 3px;
+  border-radius: 20px;
+  box-shadow: 6px 8px 0 var(--slab);
+}
+
+.punch:active {
+  transform: translate(4px, 5px);
+  box-shadow: 2px 3px 0 var(--slab);
+}
+
+.punch.is-on {
+  box-shadow: 2px 2px 0 var(--slab);
+  transform: translate(4px, 6px);
+}
+
+.punch.is-on:active {
+  transform: translate(6px, 8px);
+  box-shadow: none;
+}
+
+.punch__label {
+  font-size: 2rem;
+}
+
+.tile {
+  border: 2.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.tile dd {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.tile dd small {
+  display: block;
+  margin-top: 6px;
+  font: 600 0.8125rem/1.25 var(--font-text);
+  letter-spacing: 0;
+}
+
+.tiles--four {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.tiles--four .tile:nth-child(4) {
+  background: var(--lilac);
+}
+
+input[type="text"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+  border-width: 2px;
+  border-radius: 10px;
+}
+
+.ranked__fill,
+.chart__bar {
+  border-width: 2px;
+}
+
+/* -------------------------------------------------- Pausensymbole */
+
+.pausebar__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pausebar__button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: none;
+  border: 2.5px solid transparent;
+  border-radius: 999px;
+  color: var(--ink);
+  font: 700 0.875rem/1.2 var(--font-text);
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+
+.pausebar__button:hover:not(:disabled) {
+  transform: translateY(-3px) rotate(-4deg);
+}
+
+.pausebar__button:active:not(:disabled) {
+  transform: translate(1px, 2px);
+}
+
+.pausebar__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pausebar__button.is-current {
+  background: var(--butter);
+  border-color: var(--line);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.pause-icon {
+  display: block;
+  flex: none;
+}
+
+.pausebar__hint {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.machine.is-on .pausebar__hint {
+  color: var(--ink);
+}
+
+.pausebar--large .pausebar__row {
+  gap: 14px;
+}
+
+.pausebar--large .pausebar__button {
+  width: 128px;
+  font-size: 0.8125rem;
+  padding: 12px 6px 10px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.pausebar--large .pausebar__button:not(:disabled):not(.is-current) {
+  background: var(--card-soft);
+  border-color: var(--line);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.project-name .pause-icon {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* -------------------------------------------------- Tagessoll */
+
+.targets {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.target {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.target__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.target__bar {
+  height: 14px;
+  overflow: hidden;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+
+.target__fill {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-right: 2px solid var(--line);
+}
+
+.target.is-reached .target__fill {
+  background: var(--lamp-on);
+  border-right: 0;
+}
+
+.target__value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------- Plakate: Erinnerung und Tagessoll */
+
+.notice--break,
+.notice--party {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: 18px;
+  padding: 16px 22px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--shadow);
+  color: var(--ink);
+}
+
+.notice--break::before,
+.notice--party::before {
+  content: none;
+}
+
+/* Frei nach dem Plakat von 1917: Creme, Rot und Blau, und jemand zeigt auf dich. */
+.notice--break {
+  background:
+    linear-gradient(var(--poster-red), var(--poster-red)) top / 100% 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 8px no-repeat,
+    var(--card);
+}
+
+.notice--break .notice__title {
+  color: var(--poster-red);
+  font-size: 1.875rem;
+  -webkit-text-stroke: 1px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.notice--break .button {
+  background: var(--card);
+}
+
+.notice--break .button--primary {
+  background: var(--butter);
+}
+
+.notice--break .button--primary:hover {
+  background: var(--butter-hover);
+}
+
+.notice--party {
+  background:
+    repeating-conic-gradient(from 0deg at 8% 50%, rgba(255, 246, 220, 0.35) 0deg 9deg, transparent 9deg 18deg),
+    var(--mustard);
+}
+
+.notice--party .notice__title {
+  font-size: 1.875rem;
+}
+
+.notice__pointer,
+.notice__dancer {
+  flex: none;
+  margin: -6px 0;
+}
+
+.notice__dancer {
+  transform-origin: 50% 90%;
+  animation: dance 900ms ease-in-out infinite alternate;
+}
+
+@keyframes dance {
+  0% {
+    transform: rotate(-12deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(0deg) translateY(-8px);
+  }
+
+  100% {
+    transform: rotate(12deg) translateY(0);
+  }
+}
+
+/* -------------------------------------------------- Aktivitäten zum Umordnen */
+
+.sortlist {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.sortlist__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 4px;
+  background: var(--card-soft);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.sortlist__item.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.sortlist__handle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 40px;
+  color: var(--ink-soft);
+  cursor: grab;
+}
+
+.sortlist__handle:active {
+  cursor: grabbing;
+}
+
+.sortlist__item input {
+  width: 100%;
+}
+
+/* -------------------------------------------------- Projekte, Arbeitgeber, Auswertung */
+
+.select--compact {
+  min-height: 38px;
+  max-width: 220px;
+  padding: 4px 10px;
+  font-size: 0.9375rem;
+}
+
+.input--short {
+  width: 76px;
+}
+
+.projects__note,
+.ranked__note {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.projects__note {
+  margin-left: 30px;
+}
+
+.ranked .project-name {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.ranked__note {
+  flex: 1 0 100%;
+}
+
+.swatch--general {
+  --swatch: var(--muted-mark);
+}
+
+.quick-add--wide fieldset.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quick-add--wide fieldset.field legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.toolbar--filters {
+  align-items: center;
+  margin-top: -6px;
+}
+
+.toolbar__label {
+  font-weight: 700;
+}
+
+/* Schalter: an = ausgefüllt mit Haken, aus = durchgestrichen blass */
+.chip--toggle {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+}
+
+.chip--toggle[aria-pressed="true"] {
+  background: var(--teal);
+  color: #10182e; /* dunkle Tinte auf Türkis: in beiden Modi gut lesbar */
+  border-color: #10182e;
+}
+
+.chip--toggle[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+.chip--toggle[aria-pressed="false"] {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+@media (max-width: 600px) {
+  .notice--break,
+  .notice--party {
+    flex-wrap: wrap;
+  }
+
+  .notice__pointer,
+  .notice__dancer {
+    width: 64px;
+    height: 64px;
+  }
+
+  .target {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .target__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .sortlist__item {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .sortlist__handle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice__dancer {
+    animation: none;
+  }
+
+  .pausebar__button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------- Schmale Fenster: nichts läuft seitlich hinaus */
+
+.projects .projects__name {
+  overflow-wrap: anywhere;
+}
+
+#report-employer {
+  max-width: min(100%, 16rem);
+}
+
+.field--inline {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chart__details {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.search {
+  min-width: 0;
+  flex-basis: 200px;
+}
+
+/* Die Tabellen «Projekte» und «Arbeitgeber» werden zu Karten: Name oben, darunter Angaben und Knöpfe. */
+@media (max-width: 900px) {
+  .projects,
+  .projects tbody {
+    display: block;
+  }
+
+  .projects thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .projects tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .projects th,
+  .projects td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .projects .projects__name {
+    flex: 1 1 100%;
+  }
+
+  .projects td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .projects .projects__blank {
+    display: none;
+  }
+
+  .projects .projects__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: auto;
+    margin-left: auto;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 420px) {
+  .search {
+    flex-wrap: wrap;
+  }
+}
+
+.toolbar--filters .field--inline {
+  flex-wrap: wrap;
+}
+
+#report-employer {
+  min-width: 0;
+}
+
+.field__with-unit {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.ranked .project-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

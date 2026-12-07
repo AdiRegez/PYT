@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="author" content="Adrian Regez">
+  <title>PYT – Punch Your Time</title>
+  <link rel="icon" id="favicon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/pyt.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
+
+  <header class="masthead">
+    <a class="brand" href="#/stempeln" data-i18n-attr="aria-label:header.home">
+      <img class="brand__mark" src="img/logo-mark.svg" width="64" height="64" alt="">
+      <span class="brand__text">
+        <span class="brand__name">PYT</span>
+        <span class="brand__tag">Punch Your Time</span>
+      </span>
+    </a>
+    <nav class="nav" data-i18n-attr="aria-label:nav.label">
+      <a href="#/stempeln" data-view="stempeln" data-i18n="nav.punch">Stempeln</a>
+      <a href="#/eintraege" data-view="eintraege" data-i18n="nav.entries">Einträge</a>
+      <a href="#/auswertung" data-view="auswertung" data-i18n="nav.report">Auswertung</a>
+      <a href="#/projekte" data-view="projekte" data-i18n="nav.projects">Projekte</a>
+      <a href="#/pausen" data-view="pausen" data-i18n="nav.breaks">Pausen</a>
+      <a href="#/einstellungen" data-view="einstellungen" data-i18n="nav.settings">Einstellungen</a>
+    </nav>
+    <a class="mini-status" id="mini-status" href="#/stempeln" hidden>
+      <span class="lamp" aria-hidden="true"></span>
+      <span class="visually-hidden mini-status__before"></span>
+      <span class="mini-status__text"></span>
+      <span class="visually-hidden" data-i18n="header.to_clock">Zur Stempeluhr</span>
+    </a>
+  </header>
+
+  <div class="offline" id="offline" role="alert" hidden>
+    <strong data-i18n="offline.title">PYT antwortet nicht.</strong>
+    <span data-i18n="offline.text">Läuft das Programm noch? Starte es neu; diese Seite verbindet sich dann von selbst wieder.</span>
+  </div>
+
+  <div class="notices" id="notices" aria-live="polite"></div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">PYT braucht JavaScript. Bitte schalte es für diese Seite ein.</p>
+  </noscript>
+</body>
+</html>
