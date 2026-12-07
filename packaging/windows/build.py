@@ -279,6 +279,11 @@ def python_license() -> Path | None:
     return None
 
 
+# Lizenztext von Tcl 8.6 aus dem Tcl-Projekt (github.com/tcltk/tcl, Tag core-8-6-15). Python für Windows
+# bringt den Text von Tk mit, den von Tcl nicht immer; dann nimmt der Bau diese Abschrift.
+TCL_LICENSE_COPY = ROOT / "packaging" / "windows" / "tcl-license.terms"
+
+
 def tcl_tk_licenses() -> dict[str, Path]:
     """Die Lizenzdateien von Tcl und Tk, so wie sie zum benutzten Python gehören."""
     found: dict[str, Path] = {}
@@ -324,8 +329,9 @@ def add_licenses(payload: Path) -> list[str]:
         say(f"    Python:  {source}")
     else:
         missing.append("python-LICENSE.txt (Lizenz von Python und seinen Bibliotheken)")
-    # Python für Windows hängt die Lizenzen von Tcl und Tk an seine LICENSE.txt an.
-    tcl_tk_in_python = "Regents of the University of California" in python_text
+    # Python für Windows hängt die Lizenzen von Tcl und Tk an seine LICENSE.txt an. Der Satz ist dort
+    # umbrochen («... University of» / «California ...»), darum ohne Zeilenumbrüche vergleichen.
+    tcl_tk_in_python = "Regents of the University of California" in " ".join(python_text.split())
     terms = tcl_tk_licenses()
     for name in ("tcl", "tk"):
         if name in terms:
@@ -333,6 +339,9 @@ def add_licenses(payload: Path) -> list[str]:
             say(f"    {name.capitalize()}:     {terms[name]}")
         elif tcl_tk_in_python:
             say(f"    {name.capitalize()}:     in python-LICENSE.txt enthalten")
+        elif name == "tcl" and TCL_LICENSE_COPY.is_file():
+            shutil.copyfile(TCL_LICENSE_COPY, folder / "tcl-license.terms")
+            say(f"    Tcl:     {TCL_LICENSE_COPY.relative_to(ROOT)} (Abschrift aus dem Tcl-Projekt)")
         else:
             missing.append(f"{name}-license.terms (Lizenz von {name.capitalize()})")
     for font_license in ("Figtree-OFL.txt", "Lilita-OFL.txt"):
@@ -423,6 +432,7 @@ def main() -> int:
         trial_run(payload / name)
     missing_licenses = add_licenses(payload)
     if args.strict and missing_licenses:
+        sys.stdout.flush()
         raise SystemExit("\nAbgebrochen: Lizenztexte fehlen: " + ", ".join(missing_licenses))
     installer = build_installer(payload, number)
     if args.strict and installer is None:

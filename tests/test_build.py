@@ -34,6 +34,55 @@ class WindowsNumberTests(unittest.TestCase):
         self.assertRegex(build.version(), r"^\d+\.\d+\.\d+((a|b|rc)\d+)?$")
 
 
+class LicenseCopyTests(unittest.TestCase):
+    """Der Bau findet die Lizenz von Tcl auch dann, wenn Python sie nicht mitbringt."""
+
+    def setUp(self):
+        import tempfile
+        self.folder = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.folder, True)
+        self.payload = self.folder / "payload"
+        self.payload.mkdir()
+        self.originals = (build.python_license, build.tcl_tk_licenses, build.say)
+        self.addCleanup(self._restore)
+        build.say = lambda *args, **kwargs: None
+
+    def _restore(self):
+        build.python_license, build.tcl_tk_licenses, build.say = self.originals
+
+    def _python_license(self, text):
+        path = self.folder / "LICENSE.txt"
+        path.write_text(text, encoding="utf-8")
+        build.python_license = lambda: path
+
+    def test_shipped_copy_is_the_official_tcl_text(self):
+        text = build.TCL_LICENSE_COPY.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("This software is copyrighted by the Regents of the University of"))
+        self.assertIn("ActiveState", text)
+        self.assertNotIn("Tk", text.split())
+
+    def test_tcl_copy_is_used_when_python_has_only_tk(self):
+        self._python_license("PSF LICENSE AGREEMENT")
+        tk = self.folder / "tk-license.terms"
+        tk.write_text("Tk", encoding="utf-8")
+        build.tcl_tk_licenses = lambda: {"tk": tk}
+        self.assertEqual(build.add_licenses(self.payload), [])
+        copied = (self.payload / "lizenzen" / "tcl-license.terms").read_text(encoding="utf-8")
+        self.assertEqual(copied, build.TCL_LICENSE_COPY.read_text(encoding="utf-8"))
+
+    def test_wrapped_sentence_in_python_license_counts(self):
+        self._python_license("This copy of Python includes tcl: copyrighted by the Regents of the University of\n"
+                             "California, Sun Microsystems ...")
+        build.tcl_tk_licenses = lambda: {}
+        self.assertEqual(build.add_licenses(self.payload), [])
+
+    def test_missing_python_license_is_reported(self):
+        build.python_license = lambda: None
+        build.tcl_tk_licenses = lambda: {}
+        missing = build.add_licenses(self.payload)
+        self.assertEqual(len(missing), 2, missing)   # Python und Tk; Tcl kommt aus der Abschrift
+
+
 class WorkflowTests(unittest.TestCase):
     """Der Bauauftrag für GitHub passt zum Bauskript."""
 

@@ -292,7 +292,7 @@ Logo, Uhrfigur, Pausensymbole, Bildschirmfotos und Texte sind für PYT gemacht u
 
 Der Name «Lilita One» ist nach der Lizenz geschützt («Reserved Font Name») und darf für veränderte Fassungen nicht verwendet werden. Darum heissen die Dateien in PYT anders. Urheber und Lizenz stehen auch in den Schriftdateien selbst.
 
-**Windows-Fassung.** Sie enthält zusätzlich Python mit seinen Bibliotheken (unter anderem OpenSSL, libffi, zlib, bzip2, expat, SQLite), Tcl/Tk, die Laufzeit von Microsoft Visual C++ und den Startcode von PyInstaller; der Installer ist mit NSIS gebaut. Eine Übersicht steht in `LIZENZEN-DRITTER.txt` im Programmordner, die vollständigen Lizenztexte im Ordner `lizenzen` daneben. Das Bauskript legt sie von selbst dazu.
+**Windows-Fassung.** Sie enthält zusätzlich Python mit seinen Bibliotheken (unter anderem OpenSSL, libffi, zlib, bzip2, expat, SQLite), Tcl/Tk, die Laufzeit von Microsoft Visual C++ und den Startcode von PyInstaller; der Installer ist mit NSIS gebaut. Eine Übersicht steht in `LIZENZEN-DRITTER.txt` im Programmordner, die vollständigen Lizenztexte im Ordner `lizenzen` daneben. Das Bauskript legt sie von selbst dazu. Bringt Python den Lizenztext von Tcl nicht mit, nimmt es `packaging/windows/tcl-license.terms`, eine unveränderte Abschrift aus dem Tcl-Projekt (Fassung 8.6.15).
 
 ## Vor einer Veröffentlichung zu klären
 
