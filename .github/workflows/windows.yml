@@ -99,7 +99,7 @@ jobs:
           name: PYT-windows
           path: |
             dist/PYT-Setup-*.exe
-            dist/PYT-*-windows-tragbar.zip
+            dist/PYT-*-windows-portable.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -114,7 +114,7 @@ jobs:
           $version = [regex]::Match($init, '__version__ = "([^"]+)"').Groups[1].Value
           $fromTag = $env:GITHUB_REF -like 'refs/tags/*'
           $tag = if ($fromTag) { $env:TAG } else { "v$version" }
-          $files = @(Get-ChildItem dist -Filter 'PYT-Setup-*.exe') + @(Get-ChildItem dist -Filter 'PYT-*-windows-tragbar.zip')
+          $files = @(Get-ChildItem dist -Filter 'PYT-Setup-*.exe') + @(Get-ChildItem dist -Filter 'PYT-*-windows-portable.zip')
           $beta = $tag -match '(a|b|rc)\d+$'
 
           gh release view $tag *> $null
