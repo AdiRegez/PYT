@@ -16,28 +16,32 @@ Jeder Schritt hat eine Nummer. Wenn etwas anders ist als beschrieben, notier die
 - **Pausensymbole**: Kaffee, Essen, Zigarette, Toilette, Telefon, Sonstiges. Ein Klick stempelt aus; beim Einstempeln wird die Pause mit Dauer und Art festgehalten.
 - **Tagesprogramme**: jede Aktivität in einem eigenen Feld, umsortierbar durch Ziehen oder mit Pfeilen.
 - **Auswertung**: Arbeitgeber, Pausen und Bewegungspausen sind dazugekommen; jeder Abschnitt lässt sich ein- und ausblenden, dazu ein Filter nach Arbeitgeber.
+- **Favicon sofort, auch im Hintergrund**: Stempelst du mit Pedal oder Programmfenster, wechselt das Symbol des PYT-Tabs innert einer Sekunde, auch wenn der Tab gerade nicht offen ist.
+- **Taskleiste**: Läuft die Zeit, sitzt ein grünes Lämpchen auf dem Symbol von PYT in der Taskleiste; das Programmfenster zeigt den grünen Handschuh.
+- **Installer**: Umlaute und der Name unter «Installierte Apps» erscheinen jetzt richtig.
 
 Deine Daten aus einer früheren Version liegen in `C:\Users\<dein Name>\PYT-Daten` und bleiben erhalten; diese Version legt dort, falls noch nicht vorhanden, die Datei `employers.json` und den Ordner `pauses` dazu. Den alten Ordner `PYT` kannst du löschen. Die Schritte mit dem Vermerk **neu** sind die seit 0.3.0; wer 0.3.0 unter Windows noch nicht geprüft hat, geht die ganze Liste durch.
 
 ## Was ich geprüft habe und was nicht
 
-Ich habe PYT unter Linux gebaut und dort geprüft:
+Unter Linux:
 
-- 287 automatische Tests mit Python 3.11, 3.12 und 3.13. 19 davon öffnen echte Fenster; sie liefen nur mit 3.12, weil den beiden anderen Python-Installationen bei mir tkinter fehlt.
+- 317 automatische Tests mit Python 3.11, 3.12 und 3.13. Die Fenster-Tests liefen nur mit 3.12, weil den beiden anderen Python-Installationen bei mir tkinter fehlt.
 - Zufallsprüfungen der Zeiterfassung und der Tagesprogramme: einige hundert zufällige Abläufe, nach jedem Schritt auf Widersprüche geprüft.
-- ein Durchlauf der ganzen Weboberfläche in Chrome mit 124 Prüfpunkten, darunter Arbeitgeber, Tagessoll, Pausensymbole, Filter der Auswertung und das Umsortieren der Aktivitäten.
+- ein Durchlauf der ganzen Weboberfläche in Chrome mit 124 Prüfpunkten, dazu die Sofortmeldung mit drei Tabs, die sich als «im Hintergrund» ausgeben: Ihr Favicon wechselt innert 2 Sekunden, auch nachdem der Tab mit der Verbindung geschlossen wurde. Zur Gegenprobe ohne Sofortmeldung wechselt es nicht.
 - eine Prüfung der Zugänglichkeit (Kontraste, Beschriftungen) in 19 Zuständen, je hell und dunkel, und alle Ansichten bei vier Fensterbreiten bis hinunter zu 320 Pixeln.
-- das Programmfenster im neuen Look auf einer virtuellen Anzeige, bedient mit Maus und Tastatur: hell, dunkel, bei 150 % und bei 200 % Skalierung.
-- den Installer unter Wine, einem Windows-Nachbau für Linux: einrichten, erneut einrichten, Autostart, entfernen. Als `PYT.exe` diente dabei ein Platzhalter.
-- den Ablauf von `Setup-bauen.bat` und des Bauskripts, mit Platzhaltern für Python und mit einer Linux-Fassung des verpackten Programms.
+- das Programmfenster auf einer virtuellen Anzeige, bedient mit Maus und Tastatur, mit dem Wechsel des Fenstersymbols beim Ein- und Ausstempeln.
+- den Installer unter Wine, einem Windows-Nachbau für Linux: einrichten, erneut einrichten, Autostart, entfernen, und den Namen unter «Installierte Apps» Zeichen für Zeichen. Als `PYT.exe` diente dabei ein Platzhalter.
 
-**Unter Windows ist nichts davon gelaufen.** Eine echte `PYT.exe` konnte ich nicht bauen: In meiner Umgebung gibt es kein Windows, und das Python für Windows durfte ich dort nicht ausführen. Hier sind Fehler am wahrscheinlichsten:
+Auf GitHub unter Windows (Windows Server 2025, bei jedem Hochladen): die automatischen Tests mit drei Python-Versionen, der Bau der `PYT.exe` mit Probelauf (Weboberfläche, Stempeln, Zeichnen, Programmfenster mit eigenen Schriften) und die vollständigen Lizenztexte. Mit dieser Fassung kommen dort dazu: das Lämpchen in der Taskleiste über die echte Windows-Schnittstelle und die Setup-Datei, die still eingerichtet, geprüft und wieder entfernt wird.
 
-- der Bau selbst (Abschnitt 3). Das Bauskript probiert die fertige `PYT.exe` deshalb gleich aus und sagt, was nicht stimmt.
-- das Aussehen des Programmfensters unter Windows: die Schrift, die Schärfe bei 125 % oder 150 % Skalierung, die dunkle Darstellung (A2 bis A4, A9).
-- die runden Ecken der Erinnerung und der Einblendung (H2, I2). Windows macht dafür eine Farbe durchsichtig; das konnte ich nur nachstellen.
-- Tastenkürzel und Pedal, der Ton, der Fokus (Abschnitt H) – wie schon bei den Versionen davor.
-- der Installer mit der echten `PYT.exe` (Abschnitt 4).
+**Nur auf deinem PC lässt sich prüfen**, wie es aussieht und sich anfühlt:
+
+- das Programmfenster unter Windows: die Schrift, die Schärfe bei 125 % oder 150 % Skalierung, die dunkle Darstellung (A2 bis A4, A9).
+- das Lämpchen und das Symbol in der Taskleiste (B2, B3, H9). Auf GitHub gibt es keinen Bildschirm, auf dem man es sehen könnte.
+- die runden Ecken der Erinnerung und der Einblendung (H2, I2).
+- Tastenkürzel und Pedal, der Ton, der Fokus (Abschnitt H).
+- die Einrichtung mit Klicks statt still (Abschnitt 4).
 
 Für den Fall, dass sich das gezeichnete Programmfenster auf deinem Computer nicht aufbauen lässt, erscheint von selbst ein schlichtes Fenster aus gewöhnlichen Knöpfen. PYT funktioniert dann trotzdem. Sag mir in dem Fall Bescheid und schick die Datei `pyt.log` mit.
 
@@ -62,7 +66,7 @@ Doppelklicke `Tests-ausfuehren.bat`.
 
 Zeigt Windows «Der Computer wurde durch Windows geschützt», klick auf *Weitere Informationen* und dann auf *Trotzdem ausführen*. Das passiert bei Dateien aus dem Internet, die nicht signiert sind.
 
-**Erwartet:** Zuoberst steht die Python-Version. Für ein paar Sekunden blitzen kleine Fenster auf; das sind die Tests des Programmfensters. Danach folgt `Ran 287 tests` und in der letzten Zeile `OK (skipped=2)`: Ein Test gilt nur unter Linux, und einer liest die Web-Schrift nur, wenn das Zusatzpaket fontTools installiert ist. Steht dort `OK (skipped=5)`, ist das auch in Ordnung: Drei Tests zur Zeitumstellung laufen nur, wenn der Computer auf mitteleuropäische Zeit eingestellt ist.
+**Erwartet:** Zuoberst steht die Python-Version. Für ein paar Sekunden blitzen kleine Fenster auf; das sind die Tests des Programmfensters. Danach folgt `Ran 317 tests` und in der letzten Zeile `OK (skipped=2)`: Ein Test gilt nur unter Linux, und einer liest die Web-Schrift nur, wenn das Zusatzpaket fontTools installiert ist. Steht dort `OK (skipped=5)`, ist das auch in Ordnung: Drei Tests zur Zeitumstellung laufen nur, wenn der Computer auf mitteleuropäische Zeit eingestellt ist.
 
 Steht dort `FAILED` oder eine Fehlermeldung, kopier mir den ganzen Text aus dem Fenster. Diese Tests laufen bei dir zum ersten Mal unter Windows; ein Fehler hier ist für mich die wertvollste Rückmeldung. Den Rest der Anleitung kannst du trotzdem versuchen.
 
@@ -108,12 +112,12 @@ Der Ordner `build` enthält danach die Werkzeuge und Zwischenstände, `dist` das
 
 | Nr. | Schritt | Erwartet |
 |---|---|---|
-| N1 | `PYT-Setup-1.0.0b1.exe` im Ordner `dist` doppelklicken. Bei «Der Computer wurde durch Windows geschützt»: *Weitere Informationen* → *Trotzdem ausführen*. | Windows fragt nicht nach Administratorrechten. Es erscheint «PYT einrichten» mit der Uhrfigur und dem Boxhandschuh am linken Rand. |
+| N1 **neu** | `PYT-Setup-1.0.0b1.exe` im Ordner `dist` doppelklicken, **nicht** «Als Administrator ausführen». Bei «Der Computer wurde durch Windows geschützt»: *Weitere Informationen* → *Trotzdem ausführen*. Dass es ein paar Sekunden dauert, bis das Fenster erscheint, ist normal: Windows prüft die unbekannte Datei zuerst auf Viren. | Windows fragt nicht nach Administratorrechten. Es erscheint «PYT einrichten» mit der Uhrfigur und dem Boxhandschuh am linken Rand. Titel und Text zeigen die Umlaute richtig: «Installation von PYT – Punch Your Time», «für deinen Computer», «Tastenkürzel», «Läuft PYT gerade». |
 | N2 | «Weiter» klicken. | Die Seite «Was soll eingerichtet werden?»: «PYT (Programm und Eintrag im Startmenü)» ist grau angekreuzt, «Verknüpfung auf dem Desktop» angekreuzt, «PYT bei der Anmeldung an Windows starten» nicht. |
 | N3 | Den Autostart ankreuzen, «Weiter», den vorgeschlagenen Ordner lassen, «Installieren». | Nach wenigen Sekunden «PYT ist eingerichtet» mit dem Haken «PYT jetzt starten». |
 | N4 | «Fertigstellen» klicken. | PYT startet: Programmfenster und Stempeluhr im Browser. |
 | N5 | Startmenü öffnen und `PYT` tippen. | Der Eintrag «PYT» mit der Uhrfigur als Symbol. Auf dem Desktop liegt dieselbe Verknüpfung. |
-| N6 | *Einstellungen → Apps → Installierte Apps*, nach `PYT` suchen. | «PYT – Punch Your Time», Version 1.0.0b1, Herausgeber Adrian Regez. |
+| N6 **neu** | *Einstellungen → Apps → Installierte Apps*, nach `PYT` suchen. | «PYT – Punch Your Time» mit einem Gedankenstrich (keine Zeichen wie «â€“»), Version 1.0.0b1, Herausgeber Adrian Regez. Hattest du die erste Fassung schon eingerichtet: Die neue einfach darüber installieren; der Name wird dabei berichtigt. |
 | N7 | Im Explorer `%LOCALAPPDATA%\Programs\PYT` in die Adresszeile eingeben. Rechtsklick auf `PYT.exe` → *Eigenschaften* → *Details*. | Im Ordner liegen `PYT.exe`, `PYT-entfernen.exe`, `LIZENZ.txt`, `LIZENZEN-DRITTER.txt` und die Ordner `_internal` und `lizenzen`. Im Ordner `lizenzen` liegen mindestens `python-LICENSE.txt`, `Figtree-OFL.txt` und `Lilita-OFL.txt`, je nach Python auch `tcl-license.terms` und `tk-license.terms`. Öffnest du `python-LICENSE.txt`, kommen darin unter anderem OpenSSL und Tcl vor. In den Details steht unter Copyright «© 2026 Adrian Regez, MIT-Lizenz». |
 | N8 | Einstempeln. Dann `PYT-Setup-1.0.0b1.exe` noch einmal starten und bis zum Ende durchklicken, ohne etwas zu ändern. | Das laufende PYT schliesst sich von selbst, bevor die Dateien ersetzt werden. Der Autostart ist auf der zweiten Seite noch angekreuzt. Nach dem Start von PYT endet der Abschnitt zum Zeitpunkt der Einrichtung; deine Daten sind da. |
 | N9 | Windows abmelden und wieder anmelden (oder neu starten). | PYT startet von selbst, verkleinert in der Taskleiste und ohne Browser-Tab. Ein Klick auf das Symbol in der Taskleiste zeigt das Programmfenster. |
@@ -145,8 +149,8 @@ Die Schritte gelten für die installierte Fassung. Wer lieber aus dem Quelltext 
 | Nr. | Schritt | Erwartet |
 |---|---|---|
 | B1 | Im Browser die orange Taste «Einstempeln» klicken. | Die Taste rastet ein: Sie senkt sich, wird dunkel, die Lampe grün, die Beschriftung «Ausstempeln». Das Feld wird orange, und hinter dem Zählwerk gehen Strahlen auf wie auf einem alten Plakat. Das Zählwerk läuft. Darunter steht «Läuft auf «Allgemein» seit …». Auf der Karte rechts erscheint eine orange hinterlegte Zeile mit «läuft». |
-| B2 | Programmfenster und Browser-Tab ansehen. | Im Programmfenster ist das Feld ebenfalls orange, und das Zählwerk läuft mit. Der Tab heisst «0:00 läuft – PYT»; sein Symbol ist die vereinfachte Uhr mit Boxhandschuh; der Handschuh ist jetzt grün statt rot. Oben rechts auf der Seite steht die laufende Zeit in einem orangen Feld. |
-| B3 | 10 Sekunden warten, «Ausstempeln» klicken. | Das Feld wird wieder grau, das Zählwerk blass. Die Zeile bekommt unter «Geht» eine Zeit. Beide Zeiten sind schwarz gestempelt. Darunter steht die Summe. Das Symbol im Tab hat keinen grünen Punkt mehr, oben rechts steht «Ausgestempelt». |
+| B2 | Programmfenster und Browser-Tab ansehen. | Im Programmfenster ist das Feld ebenfalls orange, und das Zählwerk läuft mit. Der Tab heisst «0:00 läuft – PYT»; sein Symbol ist die vereinfachte Uhr mit Boxhandschuh; der Handschuh ist jetzt grün statt rot. Oben rechts auf der Seite steht die laufende Zeit in einem orangen Feld. **Neu:** In der Taskleiste sitzt unten rechts auf dem Symbol von PYT ein grünes Lämpchen. Je nach Windows zeigt das Symbol in der Taskleiste zusätzlich den grünen Handschuh; in Alt+Tab und in der Titelleiste des Programmfensters ist er sicher zu sehen. |
+| B3 | 10 Sekunden warten, «Ausstempeln» klicken. | Das Feld wird wieder grau, das Zählwerk blass. Die Zeile bekommt unter «Geht» eine Zeit. Beide Zeiten sind schwarz gestempelt. Darunter steht die Summe. Das Symbol im Tab zeigt wieder den roten Handschuh, oben rechts steht «Ausgestempelt». Das Lämpchen in der Taskleiste ist weg. |
 | B4 | Einstempeln und innert 3 Sekunden wieder ausstempeln. | Es entsteht kein neuer Abschnitt. Alles unter 5 Sekunden gilt als Versehen. |
 | B5 | Im Programmfenster «Einstempeln» klicken. | Der Browser zeigt innert 2 Sekunden, dass die Zeit läuft. Stemple danach im Programmfenster wieder aus. |
 
@@ -249,8 +253,12 @@ Diesen Teil konnte ich nicht ausführen. Hier bin ich auf dein Ergebnis besonder
 | H6 | Ins selbe Feld nur `K` eintragen und das Feld verlassen. | Meldung, dass das Kürzel Ctrl, Alt oder Win als Zusatztaste braucht. Trag danach wieder `Ctrl+Alt+Shift+P` ein. |
 | H7 | «Kurze Einblendung» und «Ton» ausschalten, mit dem Kürzel stempeln. | Kein Ton und keine Einblendung. Gestempelt wird trotzdem. Schalte beides wieder ein. |
 | H8 | **Mit Pedal:** In der Software des Herstellers dem Pedal die Taste F13 geben. Pedal drücken, während ein anderes Programm im Vordergrund ist. | Wie H2 und H3. Ein gehaltenes Pedal stempelt nur einmal. |
+| H9 **neu** | PYT im Browser offen lassen, aber einen anderen Tab nach vorne holen (zum Beispiel eine Nachrichtenseite). Mindestens zwei Minuten warten, dann mit Pedal oder Kürzel einstempeln, ohne den PYT-Tab anzuklicken. Danach wieder ausstempeln. | Innert etwa einer Sekunde wechselt das Symbol des PYT-Tabs auf den grünen Handschuh, beim Ausstempeln zurück auf Rot. Gleichzeitig erscheint und verschwindet das Lämpchen in der Taskleiste. |
+| H10 **neu** | Einen zweiten Tab mit `http://127.0.0.1:16252` öffnen, wieder einen fremden Tab nach vorne holen und stempeln. Dann einen der beiden PYT-Tabs schliessen und noch einmal stempeln. | Beide PYT-Tabs wechseln ihr Symbol gleichzeitig. Auch nach dem Schliessen des einen wechselt der andere sofort. |
 
 Lässt sich F13 in der Pedal-Software nicht wählen, gib dem Pedal eine Kombination wie `Ctrl+Alt+Shift+F12` und trag dieselbe bei «Taste des Pedals» ein.
+
+Legt der Browser einen lange unbenutzten Tab schlafen (Edge nach zwei Stunden, Chrome im Arbeitsspeicher-Sparmodus), wechselt dessen Symbol erst, wenn du ihn öffnest. Dagegen hilft eine Ausnahme für `127.0.0.1`: in Chrome unter *Einstellungen → Leistung → Diese Websites immer aktiv lassen → Hinzufügen*, in Edge unter *Einstellungen → System und Leistung* bei den schlafenden Registerkarten in der Liste der Websites, die nie schlafen sollen.
 
 ### I. Pausen: Bewegungspausen und Arbeitsanker
 

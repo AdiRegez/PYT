@@ -52,6 +52,11 @@ Check "kein Desktop-Symbol" { -not (Test-Path $desktop) }
 Check "Eintrag unter «Installierte Apps» mit Version $version" {
     (Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).DisplayVersion -eq $version
 }
+# Den Gedankenstrich als Zeichencode schreiben, damit dieser Test nicht selbst von einer Zeichenkodierung abhängt.
+$title = "PYT $([char]0x2013) Punch Your Time"
+$entry = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+Check "Name unter «Installierte Apps» ohne verdorbene Zeichen: $($entry.DisplayName)" { $entry.DisplayName -ceq $title }
+Check "Herausgeber Adrian Regez" { $entry.Publisher -ceq 'Adrian Regez' }
 
 Write-Host "2. Selbstprüfung des eingerichteten Programms"
 $report = Join-Path ([IO.Path]::GetTempPath()) "pyt-selbstpruefung-$PID.txt"

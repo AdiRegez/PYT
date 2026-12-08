@@ -1,4 +1,8 @@
-; Installer für PYT – Punch Your Time (Windows).
+﻿; Installer für PYT – Punch Your Time (Windows).
+;
+; Diese Datei ist UTF-8 mit BOM gespeichert: Ohne BOM liest makensis unter Windows sie in der
+; alten Windows-Zeichentabelle, und aus «für» würde «fÃ¼r». build.py sagt es zusätzlich mit
+; /INPUTCHARSET UTF8. Bitte beim Bearbeiten so speichern lassen.
 ;
 ; Gebaut wird er von build.py mit dem Programm NSIS (makensis). Der Installer
 ; - braucht keine Administratorrechte: Er richtet PYT nur für das eigene Benutzerkonto ein,

@@ -41,6 +41,24 @@ class FakeHealth:
         self.answers.append((item_id, action))
 
 
+class FakeBadge:
+    """Lämpchen in der Taskleiste zum Mitschreiben: show() klappt, solange answers nichts anderes sagt."""
+
+    supported = True
+
+    def __init__(self, answers=()):
+        self.calls = []
+        self.answers = list(answers)
+        self.closed = False
+
+    def show(self, hwnd, on):
+        self.calls.append(on)
+        return self.answers.pop(0) if self.answers else True
+
+    def close(self):
+        self.closed = True
+
+
 @unittest.skipIf(DISPLAY_PROBLEM, f"kein Bildschirm für das Programmfenster: {DISPLAY_PROBLEM}")
 class WindowTests(unittest.TestCase):
     def setUp(self):
@@ -118,6 +136,60 @@ class WindowTests(unittest.TestCase):
         self.assertIsNone(self.tracker.status()["running"])
         self.assertFalse(window._punch._style["latched"])
         self.assertEqual(self.text(window, window._digits), "00:00:00")
+
+    def test_window_symbol_and_taskbar_lamp_follow_the_clock(self):
+        window = self.open()
+        window._badge = badge = FakeBadge()
+        icons = []
+        window._apply_icon = icons.append
+        window._update()
+        self.assertEqual((icons, badge.calls), ([], []), "ausgestempelt beim Start: nichts zu tun")
+        self.tracker.start(None, source="hotkey")  # wie mit dem Pedal
+        window._update()
+        self.assertEqual((icons, badge.calls), ([True], [True]))
+        window._update()
+        self.assertEqual((icons, badge.calls), ([True], [True]), "unverändert: kein weiterer Aufruf")
+        self.tracker.stop(source="hotkey")
+        window._update()
+        self.assertEqual((icons, badge.calls), ([True, False], [True, False]))
+
+    def test_lamp_is_tried_again_until_the_taskbar_button_exists(self):
+        window = self.open()
+        window._badge = badge = FakeBadge(answers=[False, False, True])
+        self.tracker.start(None, source="hotkey")
+        window._update()
+        self.assertFalse(window._badge_on)
+        window._update()
+        self.assertEqual(badge.calls, [True], "nicht sofort wieder, erst nach einer Pause")
+        for _ in range(2):
+            window._badge_retry_at = 0.0  # die Pause ist um
+            window._update()
+        self.assertEqual(badge.calls, [True, True, True])
+        self.assertTrue(window._badge_on)
+
+    def test_lamp_is_renewed_now_and_then(self):
+        # Startet der Explorer neu, ist das Lämpchen weg; PYT legt es darum regelmässig wieder hin.
+        window = self.open()
+        window._badge = badge = FakeBadge()
+        self.tracker.start(None, source="hotkey")
+        window._update()
+        window._badge_time -= window_module.BADGE_REFRESH_S
+        window._update()
+        self.assertEqual(badge.calls, [True, True])
+
+    def test_running_symbol_files_load(self):
+        window = self.open()
+        window._apply_icon(True)
+        window._apply_icon(False)
+        if sys.platform != "win32":
+            self.assertIsNotNone(window._running_icon)
+            self.assertEqual((window._running_icon.width(), window._running_icon.height()), (64, 64))
+
+    def test_closing_the_window_releases_the_lamp(self):
+        window = self.open()
+        window._badge = badge = FakeBadge()
+        window.root.destroy()
+        self.assertTrue(badge.closed)
 
     def test_key_sinks_while_pressed_and_acts_on_release(self):
         window = self.open()

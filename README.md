@@ -68,6 +68,10 @@ Im Programmfenster stempelst du mit der grossen Taste, auch mit der Leertaste od
 
 Das Fenster folgt der Windows-Einstellung für helle oder dunkle Apps.
 
+Wie das Favicon im Browser zeigt auch das Symbol von PYT, ob die Zeit läuft: Beim Einstempeln legt Windows ein grünes Lämpchen unten rechts auf die Schaltfläche in der Taskleiste, und das Fenster selbst bekommt den grünen Handschuh (Titelleiste, Alt+Tab). Das Lämpchen ist der Weg, den Windows für einen Zustand vorsieht; ein geändertes Fenstersymbol übernimmt die Taskleiste unter Windows 11 und bei angehefteten Programmen oft nicht.
+
+Favicon und Titel im Browser-Tab wechseln sofort, auch wenn der Tab gerade im Hintergrund liegt: PYT meldet jede Änderung über eine offene Verbindung (`/api/events`), und solche Meldungen bremst der Browser in Hintergrund-Tabs nicht. Sind mehrere PYT-Tabs offen, hält nur einer die Verbindung und gibt die Meldungen an die anderen weiter. Legt Edge oder Chrome einen lange unbenutzten Tab schlafen, wechselt das Symbol erst beim Öffnen; dagegen hilft eine Ausnahme für `127.0.0.1` (Chrome: *Einstellungen → Leistung → Diese Websites immer aktiv lassen*; Edge: *Einstellungen → System und Leistung*, bei den schlafenden Registerkarten die Liste der Websites, die nie schlafen sollen).
+
 Zusätze beim Start (hinter `PYT.exe` oder `PYT.pyw`):
 
 | Zusatz | Wirkung |
@@ -217,8 +221,9 @@ pyt/                   das Programm
   core.py              Zeiterfassung: Abschnitte, Projekte, Arbeitgeber, Pausen, Auswertung, Suche
   health.py            Bewegungspausen und Arbeitsanker: Tagesprogramme und ihr Ablauf
   storage.py           Lesen und Schreiben der JSON-Dateien, Sicherungen
-  server.py            lokaler Webserver und Schnittstelle zur Weboberfläche
+  server.py            lokaler Webserver und Schnittstelle zur Weboberfläche, meldet Änderungen sofort
   window.py            das Programmfenster, die Einblendung und die Erinnerung
+  taskbar.py           Lämpchen in der Windows-Taskleiste, solange die Zeit läuft
   look.py              Farben und Formen dieser Fenster, passend zur Weboberfläche
   paint.py             zeichnet runde Flächen, Tasten und Sockel als Bilder
   hotkey.py            Tastenkürzel für Pedal und Tastatur (Windows)
@@ -246,6 +251,8 @@ Das Logo ist eine Uhrfigur: ein Wecker mit Gesicht, Armen und Beinen, den ein ro
 | `web/img/logo-mark.svg` | das Logo |
 | `web/img/favicon.svg` | die vereinfachte Fassung für den Browser-Tab |
 | `web/img/favicon-running.svg` | dieselbe mit grünem Handschuh: Die Zeit läuft |
+| `web/img/pyt-running.ico`, `web/img/icon-running-64.png` | das Fenstersymbol mit grünem Handschuh, solange die Zeit läuft |
+| `web/img/taskbar-running.ico` | das grüne Lämpchen für die Taskleiste |
 | `web/img/pyt.ico` | das Symbol für Windows (kleine Grössen vereinfacht, grosse mit allen Einzelheiten) |
 | `web/img/mascot-dance.svg` | die tanzende Figur der Meldung «Tagessoll erreicht» |
 | `web/img/mascot-point.svg` | die zeigende Figur der Erinnerungen |

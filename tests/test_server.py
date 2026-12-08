@@ -6,11 +6,13 @@ import http.client
 import json
 import os
 import threading
+import time
 
 from .helpers import ROOT, TrackerCase
 
 from pyt.hotkey import HotkeyManager
 from pyt.i18n import I18n
+from pyt import server as server_module
 from pyt.server import AlreadyRunning, AppContext, create_server, is_pyt_instance, stop_running_instance
 
 WEB_DIR = ROOT / "web"
@@ -296,6 +298,101 @@ class ApiTests(ServerCase):
         self.assertEqual(status, 500)
         self.assertEqual(data["error"]["code"], "storage_corrupt")
         self.assertIn("2026-11.json", data["error"]["message"])
+
+
+class EventStreamTests(ServerCase):
+    """Sofortmeldungen: Die Seite erfährt jede Änderung, ohne nachfragen zu müssen."""
+
+    def open_stream(self, host=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(connection.close)
+        connection.putrequest("GET", "/api/events", skip_host=True)
+        connection.putheader("Host", host or f"127.0.0.1:{self.port}")
+        connection.endheaders()
+        return connection.getresponse()
+
+    def next_event(self, response) -> dict:
+        """Liest bis zur nächsten Meldung «changed»; Lebenszeichen werden übersprungen."""
+        fields = {}
+        while True:
+            line = response.readline()
+            if not line:
+                raise EOFError("Verbindung beendet")
+            line = line.decode("utf-8").rstrip("\n")
+            if line == "":
+                if fields.get("event") == "changed":
+                    return {"event": "changed", "data": json.loads(fields["data"]), "retry": fields.get("retry")}
+                fields = {}
+                continue
+            if line.startswith(":"):
+                continue
+            name, _, value = line.partition(": ")
+            fields[name] = value
+
+    def test_stream_starts_with_the_current_state_and_tells_the_browser_when_to_retry(self):
+        response = self.open_stream()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader("Content-Type"), "text/event-stream; charset=utf-8")
+        self.assertEqual(response.getheader("Cache-Control"), "no-store")
+        first = self.next_event(response)
+        self.assertEqual(first["data"]["session"], self.tracker.session)
+        self.assertEqual(first["data"]["rev"], self.tracker.rev)
+        self.assertEqual(first["retry"], str(server_module.EVENT_RETRY_MS))
+
+    def test_stamping_is_announced_at_once(self):
+        response = self.open_stream()
+        first = self.next_event(response)
+        started = time.monotonic()
+        self.tracker.start(None, source="hotkey")   # wie mit dem Pedal: nicht über die Seite
+        second = self.next_event(response)
+        self.assertLess(time.monotonic() - started, 2.0)
+        self.assertGreater(second["data"]["rev"], first["data"]["rev"])
+        self.tracker.stop(source="hotkey")
+        third = self.next_event(response)
+        self.assertGreater(third["data"]["rev"], second["data"]["rev"])
+
+    def test_reminders_are_announced_too(self):
+        response = self.open_stream()
+        first = self.next_event(response)
+        self.ctx.health.rev += 1   # so zählt der Erinnerungsdienst jede Änderung
+        second = self.next_event(response)
+        self.assertEqual(second["data"]["health"], first["data"]["health"] + 1)
+
+    def test_stopping_the_server_ends_the_stream_at_once(self):
+        response = self.open_stream()
+        self.next_event(response)
+        started = time.monotonic()
+        self.server.shutdown()
+        self.server.server_close()
+        self.assertLess(time.monotonic() - started, 3.0, "Beenden darf nicht auf offene Verbindungen warten")
+        with self.assertRaises(EOFError):
+            self.next_event(response)
+
+    def test_foreign_host_gets_no_stream(self):
+        response = self.open_stream(host="evil.example:80")
+        self.assertEqual(response.status, 403)
+
+    def test_too_many_streams_are_refused(self):
+        original = server_module.EVENT_STREAM_LIMIT
+        server_module.EVENT_STREAM_LIMIT = 2
+        self.addCleanup(setattr, server_module, "EVENT_STREAM_LIMIT", original)
+        streams = [self.open_stream() for _ in range(2)]
+        for response in streams:
+            self.next_event(response)
+        status, body = self.call("GET", "/api/events")
+        self.assertEqual(status, 503)
+        self.assertEqual(body["error"]["code"], "busy")
+        self.assertIn("Tabs", body["error"]["message"])
+        # Schliesst eine Verbindung, ist wieder Platz.
+        streams[0].close()
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            response = self.open_stream()
+            if response.status == 200:
+                break
+            response.read()
+            time.sleep(0.1)
+        self.assertEqual(response.status, 200)
 
 
 class ProtectionTests(ServerCase):

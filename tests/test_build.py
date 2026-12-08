@@ -101,6 +101,33 @@ class WorkflowTests(unittest.TestCase):
         # Ein im Browser angelegter Eintrag bekommt die Dateien angehängt statt einen Fehler.
         self.assertIn("gh release upload", self.text)
 
+    def test_installer_script_is_marked_as_utf8(self):
+        # Ohne BOM liest makensis unter Windows das Skript als ANSI: «für» erscheint als «fÃ¼r».
+        data = (ROOT / "packaging" / "windows" / "installer.nsi").read_bytes()
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"), "installer.nsi braucht eine UTF-8-BOM")
+        text = data[3:].decode("utf-8")
+        self.assertIn("PYT – Punch Your Time", text)
+        self.assertNotIn("\ufeff", text, "nur eine BOM ganz am Anfang")
+
+    def test_makensis_is_told_the_input_is_utf8(self):
+        calls = []
+        originals = (build.find_makensis, build.run, build.say)
+        self.addCleanup(lambda: (setattr(build, "find_makensis", originals[0]), setattr(build, "run", originals[1]),
+                                 setattr(build, "say", originals[2])))
+        build.find_makensis = lambda: "makensis"
+        build.run = lambda command, **kwargs: calls.append(command)
+        build.say = lambda *args, **kwargs: None
+        build.build_installer(Path("payload"), "1.0.0b1")
+        command = calls[0]
+        position = [part.lstrip("/-") for part in command].index("INPUTCHARSET")
+        self.assertEqual(command[position + 1], "UTF8")
+        self.assertLess(position, len(command) - 1 - 1, "vor dem Skript")
+
+    def test_installer_test_checks_the_shown_name(self):
+        script = (ROOT / "packaging" / "windows" / "installer-test.ps1").read_bytes()
+        self.assertTrue(script.startswith(b"\xef\xbb\xbf"), "PowerShell 5.1 braucht die BOM für Umlaute")
+        self.assertIn("[char]0x2013", script.decode("utf-8"))
+
     def test_installer_paths_use_backslashes(self):
         # makensis unter Windows findet bei «${PAYLOAD}/*.*» keine Dateien; «\\» geht auf beiden Systemen.
         installer = (ROOT / "packaging" / "windows" / "installer.nsi").read_text(encoding="utf-8")

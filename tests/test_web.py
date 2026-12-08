@@ -119,6 +119,7 @@ class WebFileTests(unittest.TestCase):
         files = sorted(path.name for path in (WEB / "img").iterdir())
         allowed = re.compile(
             r"^(logo-mark\.svg|favicon(-running)?\.svg|icon-\d+\.png|pyt\.ico"
+            r"|pyt-running\.ico|icon-running-64\.png|taskbar-running\.ico"
             r"|mascot-(dance|point)(-\d+)?\.(svg|png)|pause-(coffee|meal|smoke|toilet|phone|other)\.svg)$")
         self.assertEqual([name for name in files if not allowed.match(name)], [])
         used = set()

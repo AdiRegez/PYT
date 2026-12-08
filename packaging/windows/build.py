@@ -375,8 +375,10 @@ def build_installer(payload: Path, number: str) -> Path | None:
         return None
     output = DIST / f"PYT-Setup-{number}.exe"
     define = "/D" if sys.platform == "win32" else "-D"
+    switch = "/" if sys.platform == "win32" else "-"
     command = [
-        makensis, "/V2" if sys.platform == "win32" else "-V2",
+        # Das Skript ist UTF-8; ohne diese Angabe liest makensis unter Windows Umlaute falsch.
+        makensis, f"{switch}INPUTCHARSET", "UTF8", f"{switch}V2",
         f"{define}VERSION={number}", f"{define}VERSION_NUMBER={windows_number(number)}",
         f"{define}PAYLOAD={payload}", f"{define}OUTFILE={output}",
         f"{define}ASSETS={ROOT / 'web' / 'img'}",
