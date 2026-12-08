@@ -33,9 +33,10 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import APP_NAME, __copyright__, __license__, __version__
 from .core import TrackerError
-from .csvexport import build_csv
+from .csvexport import build_csv, list_separator
 from .health import HealthService
 from .hotkey import HotkeyError, parse_combo
+from .i18n import AUTO, LANGUAGES, resolve_language
 from .storage import StorageError
 from .timeutil import parse_date, parse_iso
 
@@ -106,6 +107,8 @@ class AppContext:
         return {
             "session": self.tracker.session, "rev": self.tracker.rev,
             "health": self.health.rev, "window": self.window_state,
+            # Wechselt die Sprache, laden auch die anderen offenen Tabs ihre Texte neu.
+            "lang": self.i18n.language,
         }
 
     def open_stream(self) -> bool:
@@ -183,12 +186,14 @@ def _full_status(ctx: AppContext) -> dict:
     status["version"] = __version__
     status["window"] = ctx.window_state
     status["health"] = ctx.health.status()
+    status["language"] = ctx.i18n.language
     return status
 
 
 @route("GET", "/api/ping")
 def api_ping(ctx, request):
-    return {"app": APP_NAME, "version": __version__}
+    # Die Seite fragt hier beim Laden auch nach der Sprache, in der sie ihre Texte holen soll.
+    return {"app": APP_NAME, "version": __version__, "language": ctx.i18n.language}
 
 
 @route("GET", "/api/status")
@@ -344,7 +349,7 @@ def api_export(ctx, request):
         "general": t("project.general"),
         "unknown_project": t("project.unknown"),
     }
-    data = build_csv(ctx.tracker.export_rows(first, last), labels)
+    data = build_csv(ctx.tracker.export_rows(first, last), labels, list_separator(ctx.i18n.language))
     return Download(data, "text/csv; charset=utf-8", f"pyt-export_{first.isoformat()}_{last.isoformat()}.csv")
 
 
@@ -407,14 +412,26 @@ _EDITABLE_SETTINGS = (
     "open_browser_on_start",
     "min_entry_seconds",
     "long_running_hours",
+    "language",
 )
+_LANGUAGE_CHOICES = (AUTO,) + LANGUAGES
 _INT_RANGES = {"min_entry_seconds": (0, 300), "long_running_hours": (1, 24)}
+
+
+def _shown_setting(key: str, value):
+    """Eine von Hand in config.json eingetragene, unbekannte Sprache zeigt die Seite als «automatisch»."""
+    if key == "language" and value not in _LANGUAGE_CHOICES:
+        return AUTO
+    return value
 
 
 def _settings_payload(ctx: AppContext) -> dict:
     config = ctx.store.load_config()
     return {
-        "settings": {key: config[key] for key in _EDITABLE_SETTINGS},
+        "settings": {key: _shown_setting(key, config[key]) for key in _EDITABLE_SETTINGS},
+        # Die Sprache, die gerade gilt (bei «auto» die des Computers), und alle, die es gibt.
+        "language": ctx.i18n.language,
+        "languages": list(LANGUAGES),
         "hotkeys": ctx.hotkeys.status(),
         "data_dir": str(ctx.data_dir),
         "port": ctx.port,
@@ -450,12 +467,19 @@ def api_update_settings(ctx, request):
                 low, high = _INT_RANGES[key]
                 if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
                     raise ApiError(400, "number_out_of_range", low=low, high=high)
+            elif key == "language":
+                if value not in _LANGUAGE_CHOICES:
+                    raise ApiError(400, "invalid_input")
             elif not isinstance(value, bool):
                 raise ApiError(400, "invalid_input")
             config[key] = value
         if config["hotkey_primary"] and config["hotkey_primary"] == config["hotkey_secondary"]:
             raise ApiError(400, "hotkey_duplicate")
         ctx.store.save_config(config)
+        # Server und Programmfenster teilen sich die Texte: Der Wechsel gilt sofort für beide.
+        language = resolve_language(config["language"])
+        if language != ctx.i18n.language:
+            ctx.i18n.set_language(language)
     if ctx.on_settings_changed:
         ctx.on_settings_changed(config)
     return _settings_payload(ctx)

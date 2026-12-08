@@ -3,6 +3,7 @@
 import { initNotices } from './components/notices.js';
 import { clear } from './dom.js';
 import { duration } from './format.js';
+import { api } from './api.js';
 import { applyStaticTexts, loadLanguage, t } from './i18n.js';
 import { on, projectInfo, runningSeconds, startPolling, store } from './store.js';
 import * as breaks from './views/breaks.js';
@@ -79,9 +80,20 @@ function updateOffline() {
   offlineBar.hidden = store.online;
 }
 
+/** Die Sprache, die im Programm eingestellt ist. Antwortet es nicht, entscheidet die Sprache des Browsers. */
+async function wantedLanguage() {
+  try {
+    const info = await api.get('/api/ping');
+    if (info && typeof info.language === 'string') return info.language;
+  } catch (error) {
+    console.error(error);
+  }
+  return /^de(-|$)/i.test(navigator.language || '') ? 'de' : 'en';
+}
+
 async function boot() {
   try {
-    await loadLanguage('de');
+    await loadLanguage(await wantedLanguage());
     applyStaticTexts();
   } catch (error) {
     console.error(error); // Die Seite bleibt mit den eingebauten deutschen Texten benutzbar.

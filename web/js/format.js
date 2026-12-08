@@ -1,16 +1,52 @@
-// Darstellung von Zeiten, Dauern und Daten (Schweizer Schreibweise).
+// Darstellung von Zeiten, Dauern und Daten, passend zur Sprache der Oberfläche.
+//
+// Deutsch: Schweizer Schreibweise (8.12.2026). Englisch schreibt das Datum je nach Land anders
+// (8/12 oder 12/8); massgebend ist dann das Englisch, das im Browser eingestellt ist, sonst
+// das britische. Uhrzeiten stehen in beiden Sprachen im 24-Stunden-Format, wie im Programmfenster.
 
-import { t } from './i18n.js';
+import { language, t } from './i18n.js';
 
-const LOCALE = 'de-CH';
+const GERMAN_LOCALE = 'de-CH';
+const ENGLISH_FALLBACK = 'en-GB';
 
-const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false });
-const longDateFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const shortDateFormat = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
-const weekdayFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
-const dayMonthFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'numeric' });
-const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
-const shortMonthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short', year: '2-digit' });
+function localeFor(code) {
+  if (code === 'de') return GERMAN_LOCALE;
+  // Hat der Browser eine Spielart dieser Sprache eingestellt (en-US, en-GB …), gilt deren Schreibweise.
+  const pattern = new RegExp(`^${code}(-|$)`, 'i');
+  const wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])
+    .find((tag) => pattern.test(String(tag || '')));
+  if (wanted) return wanted;
+  return code === 'en' ? ENGLISH_FALLBACK : code;
+}
+
+function buildFormats(code) {
+  let locale = localeFor(code);
+  try {
+    Intl.DateTimeFormat(locale);
+  } catch {
+    locale = code === 'en' ? ENGLISH_FALLBACK : GERMAN_LOCALE;
+  }
+  const make = (options) => new Intl.DateTimeFormat(locale, options);
+  return {
+    code,
+    time: make({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+    longDate: make({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    shortDate: make({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+    weekday: make({ weekday: 'short' }),
+    dayMonth: make({ day: 'numeric', month: 'numeric' }),
+    month: make({ month: 'long', year: 'numeric' }),
+    // «Dec 26» läse man im Englischen als 26. Dezember; darum dort das Jahr vierstellig.
+    shortMonth: make({ month: 'short', year: code === 'en' ? 'numeric' : '2-digit' }),
+  };
+}
+
+let formats = null;
+
+/** Die Formate zur geladenen Sprache. Sie entstehen erst beim ersten Gebrauch, wenn die Sprache feststeht. */
+function fmt() {
+  if (!formats || formats.code !== language()) formats = buildFormats(language());
+  return formats;
+}
 
 const pad = (number) => String(number).padStart(2, '0');
 
@@ -42,7 +78,7 @@ export function durationWords(seconds) {
 
 /** Uhrzeit eines gespeicherten Zeitpunkts, z. B. 08:02. */
 export function clockTime(iso) {
-  return timeFormat.format(new Date(iso));
+  return fmt().time.format(new Date(iso));
 }
 
 /** Ein Kalenderdatum "JJJJ-MM-TT" als lokales Date-Objekt (Mittag, damit keine Zeitumstellung stört). */
@@ -81,17 +117,17 @@ export function monthEnd(key) {
   return dateKey(date);
 }
 
-export const longDate = (key) => longDateFormat.format(dateFromKey(key));
-export const shortDate = (key) => shortDateFormat.format(dateFromKey(key));
-export const weekday = (key) => weekdayFormat.format(dateFromKey(key)).replace('.', '');
-export const dayMonth = (key) => dayMonthFormat.format(dateFromKey(key));
-export const monthName = (key) => monthFormat.format(dateFromKey(key));
-export const shortMonth = (key) => shortMonthFormat.format(dateFromKey(key));
+export const longDate = (key) => fmt().longDate.format(dateFromKey(key));
+export const shortDate = (key) => fmt().shortDate.format(dateFromKey(key));
+export const weekday = (key) => fmt().weekday.format(dateFromKey(key)).replace('.', '');
+export const dayMonth = (key) => fmt().dayMonth.format(dateFromKey(key));
+export const monthName = (key) => fmt().month.format(dateFromKey(key));
+export const shortMonth = (key) => fmt().shortMonth.format(dateFromKey(key));
 
 /** Datum und Uhrzeit eines Zeitpunkts, z. B. «27.11.2026, 08:02». */
 export function dateTime(iso) {
   const date = new Date(iso);
-  return `${shortDateFormat.format(date)}, ${timeFormat.format(date)}`;
+  return `${fmt().shortDate.format(date)}, ${fmt().time.format(date)}`;
 }
 
 /** Wert für ein Zeitfeld (<input type="time">), z. B. "08:02". */
@@ -100,11 +136,11 @@ export function timeFieldValue(iso) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** Anteil als Prozentzahl, z. B. «46 %». */
+/** Anteil als Prozentzahl, z. B. «46 %» (englisch «46%»). */
 export function percent(share) {
   const value = share * 100;
-  if (value > 0 && value < 1) return '< 1 %';
-  return `${Math.round(value)} %`;
+  if (value > 0 && value < 1) return t('format.percent_small');
+  return t('format.percent', { value: Math.round(value) });
 }
 
 /**

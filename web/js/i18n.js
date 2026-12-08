@@ -2,12 +2,19 @@
 // benutzt auch das Programmfenster.
 
 let strings = {};
+let current = 'de';
 
-export async function loadLanguage(language = 'de') {
-  const response = await fetch(`lang/${language}.json`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Sprachdatei ${language} fehlt`);
+/** Die Sprache, deren Texte gerade geladen sind («de» oder «en»). */
+export function language() {
+  return current;
+}
+
+export async function loadLanguage(code = 'de') {
+  const response = await fetch(`lang/${code}.json`, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Sprachdatei ${code} fehlt`);
   strings = await response.json();
-  document.documentElement.lang = language;
+  current = code;
+  document.documentElement.lang = code;
 }
 
 /** Text zu einem Schlüssel. Platzhalter wie {name} werden ersetzt. */

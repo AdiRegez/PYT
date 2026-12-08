@@ -766,6 +766,12 @@ fieldset {
   width: 6.5em;
 }
 
+/* Ein Auswahlfeld mit wenigen kurzen Einträgen (z. B. die Sprache) muss nicht die ganze Breite füllen. */
+.field select.select--medium {
+  justify-self: start;
+  width: min(100%, 24rem);
+}
+
 .field-hint {
   max-width: 68ch;
   color: var(--ink-soft);

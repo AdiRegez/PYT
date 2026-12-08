@@ -7,7 +7,7 @@
 // Sekunden nach dem Stand.
 
 import { api } from './api.js';
-import { t } from './i18n.js';
+import { language, t } from './i18n.js';
 
 const POLL_VISIBLE_MS = 2000;
 const POLL_HIDDEN_MS = 10000;
@@ -69,7 +69,34 @@ let newest = { session: null, rev: -1 };
  * erfahren die Ansichten davon; so sehen sie nie einen Stand, zu dem ihnen das
  * Projekt noch fehlt.
  */
+/**
+ * Wurde die Sprache gewechselt (hier, in einem anderen Tab oder von Hand in config.json), lädt die
+ * Seite neu und holt ihre Texte in der neuen Sprache. Pro Sprache geschieht das höchstens einmal
+ * in Folge: Fehlt die Sprachdatei, bleibt die Seite stehen, statt sich endlos neu zu laden.
+ */
+const RELOAD_MARK = 'pyt-language-reload';
+
+function followLanguage(wanted) {
+  if (typeof wanted !== 'string') return false;
+  let tried = null;
+  try {
+    tried = window.sessionStorage.getItem(RELOAD_MARK);
+    if (wanted === language()) {
+      if (tried !== null) window.sessionStorage.removeItem(RELOAD_MARK);
+      return false;
+    }
+    if (tried === wanted) return false;
+    window.sessionStorage.setItem(RELOAD_MARK, wanted);
+  } catch {
+    // Kein Sitzungsspeicher: lieber die alte Sprache behalten als sich womöglich endlos neu zu laden.
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
 export async function applyStatus(status) {
+  if (followLanguage(status.language)) return;
   // Eine Antwort kann von einer neueren überholt werden (etwa eine Abfrage, die kurz vor einem
   // Klick losging). Ein solcher veralteter Stand wird verworfen.
   if (status.session === newest.session && status.rev < newest.rev) return;

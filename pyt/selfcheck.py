@@ -21,7 +21,7 @@ from . import __version__, look
 from .paths import WEB_DIR
 
 NEEDED_FILES = (
-    "index.html", "css/pyt.css", "js/app.js", "lang/de.json", "img/logo-mark.svg", "img/pyt.ico",
+    "index.html", "css/pyt.css", "js/app.js", "lang/de.json", "lang/en.json", "img/logo-mark.svg", "img/pyt.ico",
     "fonts/figtree-latin-variable.woff2", "fonts/pyt-display.woff2",
     "img/favicon.svg", "img/mascot-dance.svg", "img/mascot-point.svg", "img/mascot-point-64.png",
     # Symbole für «eingestempelt»: Fenster mit grünem Handschuh, Lämpchen in der Taskleiste
@@ -34,7 +34,11 @@ def _files() -> str:
     if missing:
         raise FileNotFoundError("es fehlen: " + ", ".join(missing))
     texts = json.loads((WEB_DIR / "lang" / "de.json").read_text(encoding="utf-8"))
-    return f"{len(NEEDED_FILES)} Dateien, {len(texts)} Texte, Ordner {WEB_DIR}"
+    english = json.loads((WEB_DIR / "lang" / "en.json").read_text(encoding="utf-8"))
+    untranslated = sorted(set(texts) - set(english))
+    if untranslated:
+        raise ValueError("ohne englische Übersetzung: " + ", ".join(untranslated[:5]))
+    return f"{len(NEEDED_FILES)} Dateien, {len(texts)} Texte in 2 Sprachen, Ordner {WEB_DIR}"
 
 
 def _tracking() -> str:

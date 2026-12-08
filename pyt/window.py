@@ -223,6 +223,8 @@ class StatusWindow:
         self._badge_time = 0.0
         self._badge_retry_at = 0.0
         self._badge_failures = 0
+        self._frame = None  # der Inhalt des Fensters; beim Wechsel der Sprache wird er neu aufgebaut
+        self._input_watched = False
 
         _prepare_windows()
         if icon_dir is not None and not plain:
@@ -336,6 +338,7 @@ class StatusWindow:
         key_margin = px(4)
         frame = tk.Frame(self.root, bg=theme.page, padx=px(16) - key_margin, pady=px(16))
         frame.pack(fill="both", expand=True)
+        self._frame = frame
 
         # Das Feld mit Zählwerk, Zustand und Stempeltaste.
         # Ruhig, solange ausgestempelt ist; orange, sobald die Uhr läuft.
@@ -396,8 +399,11 @@ class StatusWindow:
             font=self._f_small, bg=theme.page, fg=theme.ink_soft, anchor="w",
         ).pack(fill="x", padx=(key_margin + px(2), 0), pady=(px(6), 0))
 
-        self.root.bind("<KeyPress>", self._by_keyboard, add="+")
-        self.root.bind("<ButtonPress>", self._by_mouse, add="+")
+        if not self._input_watched:
+            # Nur einmal: Beim Neuaufbau (Wechsel der Sprache) bleibt das Fenster selbst bestehen.
+            self._input_watched = True
+            self.root.bind("<KeyPress>", self._by_keyboard, add="+")
+            self.root.bind("<ButtonPress>", self._by_mouse, add="+")
         hero.focus_set()
 
     def _hero_png(self, on: bool) -> bytes:
@@ -483,6 +489,7 @@ class StatusWindow:
 
         frame = tk.Frame(self.root, bg=theme.page, padx=px(16), pady=px(14))
         frame.pack(fill="both", expand=True)
+        self._frame = frame
         self._plain_digits = tk.Label(
             frame, text="00:00:00", font=digits, bg=theme.page, fg=theme.counter_dim, anchor="w",
         )
@@ -543,6 +550,37 @@ class StatusWindow:
         except tk.TclError:
             pass  # Das Fenster wurde inzwischen auf anderem Weg geschlossen.
 
+    def relabel(self) -> None:
+        """Beschriftet das Fenster neu, nachdem die Sprache gewechselt hat.
+
+        Der Inhalt wird neu aufgebaut, denn die Tasten sind so breit wie ihre Beschriftung.
+        Einblendungen und eine offene Erinnerung bleiben, wie sie sind; die nächste kommt in der neuen Sprache.
+        """
+        old = self._frame
+        before = (self._focusable, self._shown)
+        self._focusable, self._shown = [], {}
+        if old is not None:
+            old.pack_forget()
+        try:
+            if self._plain:
+                self._build_plain()
+            else:
+                self._build()
+        except Exception:
+            log.exception("Das Programmfenster liess sich nicht neu beschriften")
+            if self._frame is not old and self._frame is not None:
+                self._frame.destroy()
+            self._frame = old
+            self._focusable, self._shown = before
+            if old is not None:
+                old.pack(fill="both", expand=True)
+            return
+        if old is not None:
+            old.destroy()
+        self._badge.description = self.t("window.taskbar_running")
+        self._badge_time = 0.0  # das Lämpchen bekommt seinen Text beim nächsten Takt in der neuen Sprache
+        self._update()
+
     def _refresh(self) -> None:
         """Zeichnet Zählwerk und Zustand regelmässig neu."""
         try:
@@ -593,6 +631,8 @@ class StatusWindow:
                     self.show_reminder(payload)
                 elif kind == "reminder_cleared":
                     self._close_reminder(payload)
+                elif kind == "language":
+                    self.relabel()
             except Exception:
                 # Ein Fehler bei einer Einblendung darf die übrigen Wünsche nicht aufhalten.
                 log.exception("Wunsch «%s» an das Programmfenster ist fehlgeschlagen", kind)

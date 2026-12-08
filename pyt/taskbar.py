@@ -42,7 +42,8 @@ class TaskbarBadge:
     def __init__(self, icon_path: Path | None, description: str, platform: str = sys.platform):
         self.supported = platform == "win32" and icon_path is not None and Path(icon_path).is_file()
         self._icon_path = Path(icon_path) if icon_path else None
-        self._description = description
+        # Der Text, den Vorlesehilfen zum Lämpchen sagen. Er lässt sich ändern (Wechsel der Sprache).
+        self.description = description
         self._list = None  # Zeiger auf ITaskbarList3, sobald verbunden
         self._icon = None  # HICON des Lämpchens
         self._ctypes = None
@@ -65,7 +66,7 @@ class TaskbarBadge:
                 return False
             wintypes = self._ctypes.wintypes
             self._call(SET_OVERLAY_ICON, (wintypes.HWND, wintypes.HICON, wintypes.LPCWSTR),
-                       hwnd, icon, self._description if on else None)
+                       hwnd, icon, self.description if on else None)
             return True
         except Exception as exc:  # auch OSError aus einem HRESULT: nie das Fenster stören
             log.debug("Lämpchen in der Taskleiste nicht gesetzt: %s", exc)

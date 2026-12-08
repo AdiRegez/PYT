@@ -17,7 +17,7 @@ from . import APP_TITLE, __version__
 from .core import Tracker
 from .health import HealthService
 from .hotkey import HotkeyManager
-from .i18n import I18n
+from .i18n import I18n, resolve_language, system_language
 from .paths import WEB_DIR, default_data_dir
 from .server import HOST, AlreadyRunning, AppContext, create_server, stop_running_instance
 from .storage import DEFAULT_CONFIG, StorageError, Store
@@ -185,7 +185,8 @@ def main(argv=None) -> int:
         return self_check(args.self_check)
 
     data_dir = Path(args.data).expanduser() if args.data else default_data_dir()
-    i18n = I18n(WEB_DIR / "lang")
+    # Solange die Einstellungen noch nicht gelesen sind, gilt die Sprache des Computers.
+    i18n = I18n(WEB_DIR / "lang", system_language())
     if args.quit:
         # Für den Installer: Ein laufendes PYT wird gebeten aufzuhören. Hier wird nichts angelegt oder geschrieben.
         return 0 if stop_running_instance(args.port or _configured_port(data_dir)) else 1
@@ -200,7 +201,7 @@ def main(argv=None) -> int:
         return 2
 
     log.info("PYT %s startet, Datenordner %s", __version__, data_dir)
-    i18n = I18n(WEB_DIR / "lang", config["language"])
+    i18n = I18n(WEB_DIR / "lang", resolve_language(config["language"]))
     tracker = Tracker(store, Clock())
     window_holder = {"window": None}
 
@@ -237,7 +238,18 @@ def main(argv=None) -> int:
     def apply_hotkeys(current: dict) -> None:
         hotkeys.configure({"primary": current["hotkey_primary"], "secondary": current["hotkey_secondary"]})
 
-    ctx.on_settings_changed = apply_hotkeys
+    shown_language = {"code": i18n.language}
+
+    def apply_settings(current: dict) -> None:
+        apply_hotkeys(current)
+        # Die Texte hat der Server schon gewechselt. Das Programmfenster muss sich neu beschriften.
+        if i18n.language != shown_language["code"]:
+            shown_language["code"] = i18n.language
+            window = window_holder["window"]
+            if window is not None:
+                window.post("language")
+
+    ctx.on_settings_changed = apply_settings
     apply_hotkeys(config)
 
     def on_event(event: str, payload: dict) -> None:

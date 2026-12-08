@@ -42,7 +42,8 @@ _MONTH_FILE = re.compile(r"^(\d{4}-\d{2})\.json$")
 
 DEFAULT_CONFIG = {
     "port": 16252,
-    "language": "de",
+    # «auto» = Sprache des Computers; sonst «de» oder «en» (siehe i18n.LANGUAGES)
+    "language": "auto",
     "open_browser_on_start": True,
     "hotkey_primary": "F13",
     "hotkey_secondary": "Ctrl+Alt+Shift+P",

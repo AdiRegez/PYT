@@ -1,4 +1,4 @@
-// Einstellungen: Pedal und Tastenkürzel, Rückmeldung, Verhalten, Daten.
+// Einstellungen: Pedal und Tastenkürzel, Rückmeldung, Verhalten (mit Sprache), Daten.
 
 import { api } from '../api.js';
 import { confirmDialog, showError, toast } from '../components/feedback.js';
@@ -97,6 +97,28 @@ export function mount(container) {
         problem);
     }
 
+    /** Sprache der Oberfläche. Die Namen der Sprachen stehen immer in der Sprache selbst. */
+    function languageField() {
+      const field = h('select', { id: 'setting-language', class: 'select--medium' },
+        h('option', { value: 'auto' }, t('settings.language_auto')),
+        ...data.languages.map((code) => h('option', { value: code }, t(`settings.language_${code}`))));
+      field.value = settings.language;
+      field.addEventListener('change', async () => {
+        try {
+          await api.patch('/api/settings', { language: field.value });
+          // Alle Texte neu holen: am einfachsten und sichersten mit einem frischen Laden der Seite.
+          window.location.reload();
+        } catch (error) {
+          field.value = settings.language;
+          showError(error);
+        }
+      });
+      return h('div', { class: 'field' },
+        h('label', { htmlFor: 'setting-language' }, t('settings.language')),
+        field,
+        h('p', { class: 'field-hint' }, t('settings.language_hint')));
+    }
+
     const section = (titleKey, ...children) => h('section', { class: 'panel settings__section' },
       h('h2', { class: 'panel__title' }, t(titleKey)), ...children);
 
@@ -110,6 +132,7 @@ export function mount(container) {
         checkbox('toast', 'settings.toast'),
         checkbox('sound', 'settings.sound')),
       section('settings.behaviour_title',
+        languageField(),
         checkbox('open_browser_on_start', 'settings.open_browser'),
         numberField('min_entry_seconds', 'settings.min_entry', 0, 300, 'settings.unit_seconds'),
         numberField('long_running_hours', 'settings.long_running', 1, 24, 'settings.unit_hours')),
