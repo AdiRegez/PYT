@@ -1,0 +1,59 @@
+name: Fehler melden / Report a bug
+description: Etwas funktioniert nicht wie beschrieben. / Something does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Schreib auf Deutsch oder Englisch. PYT ist ein Freizeitprojekt; eine Antwort kann dauern.
+
+        Thanks for reporting! Write in English or German. PYT is a spare-time project; an answer may take a while.
+
+        **Bitte keine persönlichen Daten anhängen.** Die Datei `pyt.log` enthält Projektnamen. / **Please do not attach personal data.** The file `pyt.log` contains project names.
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Und was hast du stattdessen erwartet? / And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen / Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PYT-Version
+      description: Steht unter Einstellungen → Über PYT. / Shown under Settings → About PYT.
+      placeholder: 1.0.0b2
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Wie läuft PYT? / How do you run PYT?
+      options:
+        - Setup-Datei / setup file (PYT-Setup-….exe)
+        - Portable (ZIP)
+        - Aus dem Quelltext mit Python / from source with Python
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Betriebssystem und Browser / Operating system and browser
+      placeholder: Windows 11, Edge
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Zeilen aus pyt.log (optional) / Lines from pyt.log (optional)
+      description: Die Datei liegt im Datenordner (Einstellungen → Daten → Ordner öffnen). Nur die Zeilen rund um den Fehler. / The file is in the data folder (Settings → Data → Open folder). Only the lines around the error.
+      render: text
