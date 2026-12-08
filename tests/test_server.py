@@ -7,6 +7,7 @@ import json
 import os
 import threading
 import time
+from unittest import mock
 
 from .helpers import ROOT, TrackerCase
 
@@ -78,6 +79,7 @@ class ApiTests(ServerCase):
     def test_ping_and_status(self):
         status, data = self.call("GET", "/api/ping")
         self.assertEqual((status, data["app"]), (200, "PYT"))
+        self.assertEqual(data["language"], "de")  # damit lädt die Seite ihre Texte in der richtigen Sprache
         status, data = self.call("GET", "/api/status")
         self.assertEqual(status, 200)
         self.assertIsNone(data["running"])
@@ -147,7 +149,24 @@ class ApiTests(ServerCase):
         self.assertEqual(response.status, 200)
         self.assertTrue(response.getheader("Content-Type").startswith("text/csv"))
         self.assertIn("pyt-export_2026-11-23_2026-11-29.csv", response.getheader("Content-Disposition"))
-        self.assertIn("2026-11-27;08:00:00;09:00:00;1:00:00;60;Allgemein;", payload.decode("utf-8-sig"))
+        # Das Trennzeichen richtet sich unter Windows nach den Regionseinstellungen des Computers.
+        mark = server_module.list_separator("de")
+        self.assertIn(mark.join(["2026-11-27", "08:00:00", "09:00:00", "1:00:00", "60", "Allgemein", ""]),
+                      payload.decode("utf-8-sig"))
+
+    def test_csv_export_follows_language_and_region(self):
+        self.call("POST", "/api/entries", {"start": "2026-11-27T08:00", "end": "2026-11-27T09:00"})
+        path = "/api/export.csv?from=2026-11-23&to=2026-11-29"
+        with mock.patch.object(server_module, "list_separator", return_value=";") as asked:
+            text = self.call("GET", path, raw=True)[1].decode("utf-8-sig")
+            asked.assert_called_once_with("de")
+        self.assertTrue(text.startswith("Datum;Start;Ende;Dauer;Minuten;Projekt;Kommentar;Arbeitgeber\r\n"), text)
+        self.call("PATCH", "/api/settings", {"language": "en"})
+        with mock.patch.object(server_module, "list_separator", return_value=",") as asked:
+            text = self.call("GET", path, raw=True)[1].decode("utf-8-sig")
+            asked.assert_called_once_with("en")
+        self.assertTrue(text.startswith("Date,Start,End,Duration,Minutes,Project,Comment,Employer\r\n"), text)
+        self.assertIn("2026-11-27,08:00:00,09:00:00,1:00:00,60,General,", text)
 
     def test_invalid_dates_and_unknown_paths(self):
         status, data = self.call("GET", "/api/entries?from=gestern&to=heute")
@@ -190,6 +209,53 @@ class ApiTests(ServerCase):
             self.assertEqual((status, data["error"]["code"]), (400, code), body)
         # Nach den abgelehnten Änderungen steht noch der alte Wert in der Datei.
         self.assertEqual(self.store.load_config()["hotkey_primary"], "F13")
+
+    def test_language_can_be_switched_while_running(self):
+        status, data = self.call("GET", "/api/settings")
+        # Vorgabe ist die Sprache des Computers; dieser Test-Server wurde auf Deutsch gestartet.
+        self.assertEqual((data["settings"]["language"], data["language"], data["languages"]), ("auto", "de", ["de", "en"]))
+        self.assertEqual(self.call("GET", "/api/status")[1]["language"], "de")
+        mark_before = self.ctx.change_mark()
+
+        changed = []
+        self.ctx.on_settings_changed = changed.append
+        status, data = self.call("PATCH", "/api/settings", {"language": "en"})
+        self.assertEqual((status, data["settings"]["language"], data["language"]), (200, "en", "en"))
+        self.assertEqual(self.store.load_config()["language"], "en")
+        self.assertEqual(len(changed), 1)  # so erfährt das Programmfenster davon
+        # Ab sofort antwortet der Server englisch, auch mit Fehlermeldungen …
+        self.assertEqual(self.call("GET", "/api/ping")[1]["language"], "en")
+        self.assertEqual(self.call("GET", "/api/status")[1]["language"], "en")
+        status, data = self.call("GET", "/api/entries?from=gestern&to=heute")
+        self.assertEqual(data["error"]["message"], "The date is missing or invalid.")
+        # … und die offenen Tabs merken es an der geänderten Marke.
+        self.assertEqual(mark_before["lang"], "de")
+        self.assertEqual(self.ctx.change_mark()["lang"], "en")
+
+        status, data = self.call("PATCH", "/api/settings", {"language": "de"})
+        self.assertEqual((data["settings"]["language"], data["language"]), ("de", "de"))
+        self.assertEqual(self.call("GET", "/api/entries?from=gestern&to=heute")[1]["error"]["message"],
+                         "Das Datum fehlt oder ist ungültig.")
+
+    def test_automatic_language_follows_the_computer(self):
+        self.call("PATCH", "/api/settings", {"language": "en"})
+        with mock.patch.object(server_module, "resolve_language", return_value="de") as resolve:
+            status, data = self.call("PATCH", "/api/settings", {"language": "auto"})
+            resolve.assert_called_once_with("auto")
+        self.assertEqual((data["settings"]["language"], data["language"]), ("auto", "de"))
+
+    def test_unknown_language_is_refused(self):
+        for value in ("fr", "", "DE", 7, None, True):
+            status, data = self.call("PATCH", "/api/settings", {"language": value})
+            self.assertEqual((status, data["error"]["code"]), (400, "invalid_input"), value)
+        self.assertEqual(self.store.load_config()["language"], "auto")
+        self.assertEqual(self.ctx.i18n.language, "de")
+
+    def test_unknown_language_in_the_settings_file_is_shown_as_automatic(self):
+        config = self.store.load_config()
+        config["language"] = "klingonisch"
+        self.store.save_config(config)
+        self.assertEqual(self.call("GET", "/api/settings")[1]["settings"]["language"], "auto")
 
     def test_reminder_sound_can_be_switched_off(self):
         self.assertIs(self.call("GET", "/api/settings")[1]["settings"]["reminder_sound"], True)

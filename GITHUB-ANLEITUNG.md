@@ -1,97 +1,109 @@
-# PYT privat auf GitHub stellen und dort bauen lassen (nur im Browser)
+# PYT 1.0.0 Beta 2 auf GitHub bringen (nur im Browser)
 
-Diese Anleitung bringt PYT 1.0.0 Beta 1 in ein privates GitHub-Projekt, ausschliesslich über die Webseite github.com. Danach baut GitHub bei jedem Hochladen auf einem Windows-Rechner die Setup-Datei und die tragbare Fassung, prüft beide und stellt sie dir zum Herunterladen bereit. Du brauchst dafür weder Git noch Python auf deinem PC.
+Diese Anleitung bringt die Beta 2 in dein bestehendes privates Projekt `AdiRegez/PYT`, schaltet den Sponsor-Knopf ein und zeigt am Schluss, was beim späteren Wechsel auf «öffentlich» zu tun ist. Alles geschieht auf github.com im Browser.
 
-Zeitbedarf beim ersten Mal: etwa 30 Minuten, davon 20 Minuten Warten auf den ersten Bau. Nimm einen aktuellen Browser (Edge, Chrome oder Firefox); nur damit lassen sich ganze Ordner hochladen.
+Zeitbedarf: etwa 10 Minuten Arbeit und 20 Minuten Warten auf den Bau.
 
-Die Schritte mit **(einmalig)** machst du nur beim ersten Mal.
+## Was diesmal anders ist
 
-## 1. Leeres Projekt anlegen (einmalig)
+- **Alles hochladen, nicht nur einzelne Ordner.** Fast jede Datei hat sich geändert, und es sind neue dazugekommen. Dateien, die gleich geblieben sind, erkennt GitHub von selbst.
+- **Der Ordner `.github` muss diesmal mit.** Darin liegen der Sponsor-Knopf, die Vorlagen für Meldungen und der angepasste Bauauftrag. Ohne den neuen Bauauftrag fehlt nach dem Bau die tragbare Fassung, weil sie jetzt `…-windows-portable.zip` heisst.
+- **`README.md` ist jetzt englisch.** Die deutsche Anleitung heisst `README.de.md`; oben in beiden Dateien steht ein Link zur anderen Sprache.
 
-1. Auf **github.com** anmelden. GitHub verlangt einen zweiten Faktor (App auf dem Handy oder Sicherheitsschlüssel); richte ihn ein, wenn GitHub danach fragt.
-2. Oben rechts auf **+** → **New repository**.
-3. Ausfüllen:
-   - *Repository name*: `PYT`
-   - *Description*: `Punch Your Time – Stempeluhr für Windows`
-   - **Private** wählen
-   - *Add a README*: **aus** · *.gitignore*: **No .gitignore** · *License*: **No license** (alles drei bringt das Projekt schon mit)
-4. **Create repository** klicken. Du landest auf einer fast leeren Seite «Quick setup».
+## 1. Dateien vorbereiten
 
-## 2. Dateien vorbereiten (einmalig)
+1. `PYT-1.0.0b2.zip` freigeben (Rechtsklick → *Eigenschaften* → «Zulassen» ankreuzen), dann **Rechtsklick → *Alle extrahieren…* → *Extrahieren***. Ein Doppelklick auf das ZIP genügt nicht: Aus dieser Ansicht lassen sich keine Ordner in den Browser ziehen.
+2. Den entpackten Ordner `PYT` im Explorer öffnen. Du siehst die Ordner `.github`, `docs`, `packaging`, `pyt`, `tests`, `web` und 15 einzelne Dateien.
 
-1. `PYT-1.0.0b1.zip` auf deinem PC freigeben (Rechtsklick → *Eigenschaften* → «Zulassen» ankreuzen) und entpacken.
-2. Den entpackten Ordner `PYT` im Explorer öffnen. Darin liegen direkt `PYT.pyw`, `README.md`, die Ordner `pyt`, `web` usw. und der Ordner `.github`. **Diese Inhalte** lädst du gleich hoch, nicht den Ordner `PYT` selbst. Sonst landet im Projekt alles eine Ebene zu tief, und GitHub findet den Bauauftrag nicht.
+GitHub nimmt höchstens 100 Dateien pro Durchgang; das Projekt hat 139. Darum zwei Durchgänge.
 
-GitHub nimmt höchstens 100 Dateien pro Durchgang; das Projekt hat 113. Darum zwei Durchgänge.
+## 2. Durchgang 1: `web`, `pyt` und `docs`
 
-## 3. Hochladen, Durchgang 1: die grossen Ordner (einmalig)
+1. Im Projekt auf GitHub: **Add file** → **Upload files**.
+2. Im Explorer die drei Ordner **`web`, `pyt` und `docs`** markieren (Strg gedrückt halten und anklicken) und auf die Fläche «Drag files here» ziehen.
+3. Warten, bis die Liste fertig ist (94 Dateien). Die Einträge müssen mit dem Ordner beginnen, zum Beispiel `web/lang/en.json`, `pyt/i18n.py`, `docs/en/report.png`.
+4. Bei *Commit changes* ins erste Feld genau das schreiben, mit den eckigen Klammern:
 
-1. Auf der Seite «Quick setup» auf den Link **uploading an existing file** klicken.
-2. Im Explorer die vier Ordner **`docs`, `packaging`, `pyt` und `web`** markieren (Strg gedrückt halten und anklicken) und ins Browserfenster auf die Fläche «Drag files here» ziehen.
-3. Warten, bis unten die Dateiliste fertig ist (85 Dateien).
-4. Unten bei *Commit changes* in das erste Feld `PYT 1.0.0 Beta 1: Programm` schreiben → **Commit changes**.
+   `PYT 1.0.0 Beta 2: Programm [skip ci]`
 
-## 4. Hochladen, Durchgang 2: der Rest (einmalig)
+   Der Zusatz `[skip ci]` sagt GitHub, dass es nach diesem halben Stand noch nicht bauen soll.
+5. **Commit changes** klicken.
 
-1. Auf der Projektseite oben rechts **Add file** → **Upload files**.
-2. Im Explorer **alles Übrige** markieren: den Ordner **`tests`**, den Ordner **`.github`** und alle Dateien auf der obersten Ebene (`.gitattributes`, `.gitignore`, `GITHUB-ANLEITUNG.md`, `LICENSE`, die vier `.bat`-Dateien, `PYT.pyw`, `README.md`, `TESTANLEITUNG.md`). Am einfachsten: alles mit Strg+A markieren und dann mit Strg-Klick die vier Ordner aus Durchgang 1 wieder abwählen.
-3. Ins Browserfenster ziehen, warten (28 Dateien).
-4. Bei *Commit changes*: `PYT 1.0.0 Beta 1: Tests, Anleitungen, Bauauftrag` → **Commit changes**.
+## 3. Durchgang 2: alles Übrige
 
-**Kontrolle:** Auf der Startseite des Projekts steht neben dem Namen **Private**. In der Dateiliste stehen ganz oben `.github`, `docs`, `packaging`, `pyt`, `tests`, `web`, darunter die einzelnen Dateien, und das README wird mit dem Logo angezeigt. Fehlt `.github`: Durchgang 2 nur mit diesem Ordner wiederholen. Er ist im Explorer sichtbar; falls nicht: im Explorer *Ansicht* → *Einblenden* → *Ausgeblendete Elemente*.
+1. Wieder **Add file** → **Upload files**.
+2. Im Explorer die Ordner **`tests`, `packaging` und `.github`** und **alle einzelnen Dateien** der obersten Ebene markieren. Am einfachsten: mit Strg+A alles markieren und dann mit Strg-Klick `web`, `pyt` und `docs` wieder abwählen.
+3. Ins Browserfenster ziehen und warten (45 Dateien). In der Liste müssen `.github/FUNDING.yml` und `.github/workflows/windows.yml` vorkommen.
+4. Bei *Commit changes*: `PYT 1.0.0 Beta 2: Tests, Anleitungen, Bauauftrag` (diesmal **ohne** `[skip ci]`) → **Commit changes**.
 
-## 5. Der erste Bau
+**Kontrolle:** Auf der Startseite des Projekts erscheint das README jetzt englisch, mit der Zeile «English · Deutsch» unter dem Titel. In der Dateiliste stehen neu `CHANGELOG.md`, `CONTRIBUTING.md`, `README.de.md` und `SECURITY.md`.
 
-Mit Durchgang 2 kam der Bauauftrag ins Projekt; GitHub startet den Bau von selbst.
+## 4. Den Bau abwarten
 
-1. Oben auf den Reiter **Actions** klicken. Dort läuft «Windows» mit einem gelben Kreis.
-2. Draufklicken. Du siehst vier Kästchen: dreimal «Tests mit Python …» (je etwa 3 Minuten) und danach «PYT.exe und Setup-Datei bauen» (etwa 10 bis 15 Minuten).
-3. Warten, bis alle vier einen **grünen Haken** haben.
-4. Ganz unten auf derselben Seite, unter **Artifacts**, steht `PYT-windows`. Klicken lädt ein ZIP herunter. Darin liegen `PYT-Setup-1.0.0b1.exe` und `PYT-1.0.0b1-windows-tragbar.zip`.
-
-Was dabei geprüft wurde: alle automatischen Tests unter Windows mit drei Python-Versionen, der Probelauf der fertigen `PYT.exe` (Selbstprüfung und echter Start), die vollständigen Lizenztexte; die Setup-Datei wurde still eingerichtet, noch einmal eingerichtet und wieder entfernt.
-
-Was nicht geprüft wurde: Pedal, Tastenkürzel, Töne und wie PYT auf deinem Bildschirm aussieht. Das bleibt bei der Testanleitung auf deinem PC.
+1. Reiter **Actions**. Zuoberst läuft «PYT 1.0.0 Beta 2: Tests, Anleitungen, Bauauftrag» mit einem gelben Kreis. Sollte darunter auch ein Lauf zu Durchgang 1 stehen (rot oder grau), kannst du ihn übergehen; es zählt nur der oberste.
+2. Draufklicken und warten, bis alle vier Kästchen einen **grünen Haken** haben: dreimal «Tests mit Python …» und «PYT.exe und Setup-Datei bauen».
+3. Unten auf der Seite unter **Artifacts** auf `PYT-windows` klicken. Im heruntergeladenen ZIP liegen `PYT-Setup-1.0.0b2.exe` und `PYT-1.0.0b2-windows-portable.zip`.
+4. Die Setup-Datei mit einem Doppelklick starten (nicht als Administrator). Sie richtet die Beta 2 über die Beta 1 ein; deine Zeiten bleiben.
+5. In `TESTANLEITUNG.md` die Schritte mit dem Vermerk **neu** durchgehen: N3, N11, M1 und Abschnitt O (Sprache). Das dauert etwa 20 Minuten.
 
 ### Wenn ein Kästchen rot wird
 
-1. Auf das rote Kästchen klicken, dann auf den Schritt mit dem roten ✗. Er klappt auf und zeigt die Meldungen.
-2. Den Text ab der ersten Zeile mit «FEHL», «Error» oder «Abgebrochen» markieren und mir schicken. Oder oben rechts über das Zahnrad-Menü *Download log archive* und mir die Datei schicken.
+1. Auf das rote Kästchen klicken, dann auf den Schritt mit dem roten ✗.
+2. Den Text ab der ersten Zeile mit «FAIL», «Error» oder «Abgebrochen» markieren und mir schicken.
 
-Wichtig: Diesen Bauauftrag konnte ich nur auf Linux nachstellen, nicht auf einem echten Windows-Rechner von GitHub. Der erste Lauf ist darum auch ein Test des Bauauftrags. Ein rotes Kästchen beim ersten Mal ist kein Drama; mit der Meldung lässt es sich meist schnell beheben.
+Neu und auf einem echten Windows noch nie gelaufen sind diesmal: das Auslesen der Windows-Sprache und des Listentrennzeichens und der zweisprachige Installer. Unter Linux und im Windows-Nachbau Wine habe ich alles geprüft; der erste Lauf auf GitHub ist trotzdem die Probe aufs Exempel.
 
-## 6. Die Beta als Version veröffentlichen (bleibt privat)
+## 5. Den Sponsor-Knopf einschalten
 
-Die Dateien unter *Artifacts* löscht GitHub nach 30 Tagen. Damit die Beta dauerhaft im Projekt liegt, veröffentlichst du sie als Version:
+Die Datei `.github/FUNDING.yml` verweist auf dein Sponsors-Profil `AdiRegez`. Damit der Knopf erscheint, braucht es noch ein Häkchen:
 
-1. Reiter **Actions** → links **Windows** anklicken.
-2. Rechts erscheint der graue Knopf **Run workflow** → anklicken.
-3. *Branch: main* lassen, das Häkchen **«Als Version veröffentlichen»** setzen → grüner Knopf **Run workflow**.
-4. Wieder warten, bis alle Kästchen grün sind (etwa 20 Minuten).
-5. Auf der Startseite des Projekts steht rechts unter **Releases** jetzt «PYT v1.0.0b1» mit dem Vermerk **Pre-release** und den beiden Dateien.
+1. Im Projekt oben auf **Settings**.
+2. Auf der Seite «General» nach unten zum Abschnitt **Features**.
+3. **Sponsorships** ankreuzen.
+4. Zurück auf die Startseite des Projekts: Oben neben «Watch» steht jetzt ein Knopf **Sponsor** mit einem Herz. Ein Klick darauf zeigt dein Profil.
 
-Den Namen der Version (`v1.0.0b1`) nimmt der Bauauftrag aus dem Programm; du musst nichts eintippen. Auch diese Version ist privat: Nur wer Zugang zum Projekt hat, sieht sie.
+Solange das Projekt privat ist, sehen den Knopf nur du und Leute, die du einlädst.
 
-Bitte nicht zusätzlich über *Releases → Draft a new release* eine Version anlegen; das Häkchen erledigt alles.
+### Dein Sponsors-Profil ergänzen
 
-## 7. Später: eine neue Fassung hochladen
+Dein Profil unter `github.com/sponsors/AdiRegez` nennt bisher Liloport und «What Was There Before». PYT ergänzt du so: oben rechts auf dein Profilbild → **Your sponsors** → falls eine Liste erscheint, **Dashboard** → links **Profile details** → Text im Feld «Introduction» ergänzen → **Update profile**. Ein Vorschlag, deutsch und englisch wie der Rest deines Profils:
 
-1. **Add file** → **Upload files**, die geänderten Dateien oder Ordner hineinziehen. Gleichnamige Dateien werden ersetzt. GitHub merkt sich jede frühere Fassung.
-2. Bei *Commit changes* kurz beschreiben, was sich geändert hat (zum Beispiel `Pausen: Fehler beim Wechsel behoben`) → **Commit changes**.
-3. Der Bau startet von selbst.
-4. Eine Datei, die es nicht mehr braucht, öffnest du im Projekt und löschst sie über das Menü **…** → *Delete file*. Ich sage dir jeweils dazu, ob das nötig ist.
-5. Für eine neue Beta erhöhe ich die Version im Programm (zum Beispiel auf `1.0.0b2`); danach Schritt 6 wiederholen.
+> **PYT – Punch Your Time** ist eine Stempeluhr für den eigenen Computer: Einstempeln mit einem Klick, einem Tastenkürzel oder einem Fusspedal. Alle Zeiten bleiben auf dem eigenen Computer, ohne Konto und ohne Cloud.
 
-Einen Bau ohne Änderung startest du unter *Actions* → *Windows* → **Run workflow**, ohne Häkchen.
+> **PYT – Punch Your Time** is a punch clock for your own computer: punch in with a click, a keyboard shortcut or a foot pedal. All times stay on your own computer, with no account and no cloud.
 
-## Kosten
+Einen Link auf das Projekt setzt du erst, wenn es öffentlich ist; vorher führt er für andere ins Leere. Aus demselben Grund wählst du PYT unter «Featured work» (bis zu sechs Projekte) erst dann aus.
 
-Für private Projekte rechnet GitHub die Zeit auf seinen Rechnern ab. Im Gratis-Konto ist jeden Monat ein Guthaben inbegriffen. Ein Durchlauf von PYT braucht etwa 20 Minuten auf Windows-Rechnern (drei Testläufe und der Bau), das sind rund 20 Rappen. Das Guthaben reicht damit für einige Dutzend Durchläufe im Monat. Jeder Klick auf *Commit changes* startet einen Durchlauf; mehrere Dateien darum lieber auf einmal hochladen.
+## 6. Die Beta 2 als Version ablegen (bleibt privat)
 
-Solange du bei GitHub kein Zahlungsmittel hinterlegst, kann nichts abgebucht werden; ist das Guthaben aufgebraucht, warten weitere Bauten bis zum nächsten Monat. Den Stand siehst du unter deinem Profilbild → *Settings* → *Billing and licensing*.
+1. Reiter **Actions** → links **Windows** → rechts **Run workflow**.
+2. *Branch: main* lassen, das Häkchen **«Als Version veröffentlichen»** setzen → grüner Knopf **Run workflow**.
+3. Nach etwa 20 Minuten steht auf der Startseite rechts unter **Releases** «PYT v1.0.0b2» mit dem Vermerk **Pre-release** und den beiden Dateien. Der Text dazu ist englisch und deutsch.
+
+## 7. Später: das Projekt öffentlich stellen
+
+Das ist der Schritt nach der Webseite. Die Reihenfolge hat sich bewährt:
+
+1. **Zwei Anleitungen prüfen.** `GITHUB-ANLEITUNG.md` und `TESTANLEITUNG.md` sind an dich gerichtet («schick mir …»). Vor dem Wechsel löschst du `GITHUB-ANLEITUNG.md` im Projekt (Datei öffnen → **…** → *Delete file*). Für `TESTANLEITUNG.md` mache ich dir auf Wunsch eine Fassung für das Publikum.
+2. **Sichtbarkeit ändern.** *Settings* → ganz unten **Danger Zone** → *Change repository visibility* → **Change to public**. Damit wird auch die ganze Geschichte der hochgeladenen Fassungen sichtbar.
+3. **Beschreibung setzen.** Auf der Startseite rechts neben «About» auf das Zahnrad:
+   - *Description*: `Punch clock for your own computer: click, shortcut or USB foot pedal. Local, no account, no cloud. English and German.`
+   - *Website*: die Adresse deiner Webseite
+   - *Topics*: `time-tracking`, `time-tracker`, `punch-clock`, `foot-pedal`, `windows`, `offline`, `local-first`, `privacy`, `python`, `zeiterfassung`, `stempeluhr`
+4. **Vorschaubild.** *Settings* → *General* → **Social preview** → *Edit* → `docs/social-preview.png` aus dem Projektordner hochladen. Dieses Bild erscheint, wenn jemand den Link zum Projekt teilt.
+5. **Vertrauliche Meldungen.** *Settings* → links **Advanced Security** → bei **Private vulnerability reporting** auf *Enable*. Darauf verweisen `SECURITY.md` und die Vorlage für Meldungen.
+6. **Sponsors-Profil.** Jetzt den Link auf das Projekt eintragen und PYT unter «Featured work» auswählen.
+7. **Version veröffentlichen.** Schritt 6 dieser Anleitung wiederholen, falls seit der letzten Version etwas hochgeladen wurde.
+
+Ab dann sind die Bau-Rechner von GitHub für dieses Projekt kostenlos.
+
+## Kosten bis dahin
+
+Für private Projekte rechnet GitHub die Zeit auf seinen Rechnern ab. Im Gratis-Konto ist jeden Monat ein Guthaben inbegriffen. Ein Durchlauf von PYT braucht etwa 20 Minuten auf Windows-Rechnern. Jeder Klick auf *Commit changes* ohne `[skip ci]` startet einen Durchlauf.
+
+Solange du bei GitHub kein Zahlungsmittel hinterlegst, kann nichts abgebucht werden. Den Stand siehst du unter deinem Profilbild → *Settings* → *Billing and licensing*.
 
 ## Datenschutz
 
 - Hochgeladen wird nur der Programmcode. Deine erfassten Zeiten liegen in `PYT-Daten` in deinem Benutzerordner, ausserhalb des entpackten Projekts. Lade nie etwas aus diesem Ordner hoch.
 - «Private» heisst: Nur du siehst Code, Bauten und Versionen, bis du jemanden einlädst oder das Projekt öffentlich machst.
-- Vor einem Wechsel auf «öffentlich» bitte die Punkte unter «Vor einer Veröffentlichung zu klären» im README durchgehen.

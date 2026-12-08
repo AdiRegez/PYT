@@ -59,9 +59,27 @@ class LicenseTests(unittest.TestCase):
 
     def test_page_and_guides_name_author_and_license(self):
         self.assertIn(f'<meta name="author" content="{self.AUTHOR}">', read("web", "index.html"))
-        readme = read("README.md")
-        self.assertIn(f"MIT-Lizenz. © 2026 {self.AUTHOR}", readme)
-        self.assertIn("{copyright}", read("web", "lang", "de.json"))
+        # Die Anleitung gibt es auf Englisch (README.md) und Deutsch (README.de.md); beide verweisen aufeinander.
+        english, german = read("README.md"), read("README.de.md")
+        self.assertIn(f"MIT license. © 2026 {self.AUTHOR}", english)
+        self.assertIn(f"MIT-Lizenz. © 2026 {self.AUTHOR}", german)
+        self.assertIn("[Deutsch](README.de.md)", english)
+        self.assertIn("[English](README.md)", german)
+        for code in ("de", "en"):
+            self.assertIn("{copyright}", read("web", "lang", f"{code}.json"))
+
+    def test_guides_name_the_current_version_and_only_existing_pictures(self):
+        for name in ("README.md", "README.de.md"):
+            text = read(name)
+            self.assertIn(f"`{pyt.__version__}`", text, name)
+            self.assertIn(f"PYT-Setup-{pyt.__version__}.exe", text, name)
+            self.assertIn(f"PYT-{pyt.__version__}-windows-portable.zip", text, name)
+            pictures = re.findall(r"\]\((docs/[^)]+)\)", text) + re.findall(r'src="(docs/[^"]+)"', text)
+            self.assertGreater(len(pictures), 8, name)
+            for picture in pictures:
+                self.assertTrue((ROOT / picture).is_file(), f"{name}: {picture}")
+            for linked in re.findall(r"\]\(([A-Z]+(?:\.de)?\.md)\)", text):
+                self.assertTrue((ROOT / linked).is_file(), f"{name}: {linked}")
 
     def test_windows_installer_names_the_same_author_and_version_source(self):
         installer = read("packaging", "windows", "installer.nsi")

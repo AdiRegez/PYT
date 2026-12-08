@@ -15,12 +15,12 @@ Das Skript macht nacheinander:
    Webserver in einem Wegwerf-Ordner und das Beenden über «PYT.exe --quit»,
 4. die Lizenztexte dazulegen,
 5. mit NSIS (makensis) daraus die Setup-Datei bauen,
-6. denselben Ordner als ZIP ablegen («tragbar»: entpacken und starten, ohne Einrichtung).
+6. denselben Ordner als ZIP ablegen («portable», tragbar: entpacken und starten, ohne Einrichtung).
 
 Ergebnis im Ordner «dist» neben PYT.pyw:
 
     PYT-Setup-<Version>.exe
-    PYT-<Version>-windows-tragbar.zip
+    PYT-<Version>-windows-portable.zip
 
 Fehlt NSIS, entstehen trotzdem der Programmordner und die tragbare Fassung; das Skript sagt,
 wie NSIS zu bekommen ist.
@@ -78,6 +78,41 @@ Schriften der Weboberfläche und des Programmfensters
 
 Installer
     Die Setup-Datei ist mit NSIS (Nullsoft Scriptable Install System) gebaut, zlib-Lizenz.
+
+
+------------------------------------------------------------------------------------------------
+English
+------------------------------------------------------------------------------------------------
+
+This Windows edition of PYT contains third-party software. Their licenses permit redistribution.
+The full license texts are in the folder "lizenzen" next to this file.
+
+Python (python.org)
+    Python Software Foundation License Version 2. © Python Software Foundation.
+    Full text: lizenzen\\python-LICENSE.txt
+
+Further libraries that belong to Python (depending on the Python version): zlib, bzip2, liblzma (XZ Utils),
+libffi, OpenSSL (Apache License 2.0), SQLite (public domain), expat, mpdecimal, plus the
+Microsoft Visual C++ runtime (vcruntime140.dll).
+    Their license texts are in lizenzen\\python-LICENSE.txt as well.
+
+Tcl/Tk (draws the program window)
+    Tcl/Tk License (BSD style). © Regents of the University of California, Sun Microsystems,
+    Scriptics, ActiveState and others.
+    Full text: in lizenzen\\python-LICENSE.txt (Python for Windows lists Tcl and Tk there),
+    depending on the Python version also lizenzen\\tcl-license.terms and lizenzen\\tk-license.terms
+
+PyInstaller (starts the packaged program)
+    GPL 2.0 with an exception for the bootloader: packaged programs may be distributed under any
+    license. https://pyinstaller.org/en/stable/license.html
+
+Fonts of the web interface and the program window
+    Figtree, © 2022 The Figtree Project Authors.
+    PYT Display and PYT Counter: converted versions of Lilita One, © 2011 Juan Montoreano.
+    SIL Open Font License 1.1. Full texts: lizenzen\\Figtree-OFL.txt and lizenzen\\Lilita-OFL.txt
+
+Installer
+    The setup file is built with NSIS (Nullsoft Scriptable Install System), zlib license.
 """
 
 
@@ -393,15 +428,18 @@ def build_installer(payload: Path, number: str) -> Path | None:
 
 def build_portable(payload: Path, number: str) -> Path:
     say("\n[6/6] Tragbare Fassung (ZIP)")
-    output = DIST / f"PYT-{number}-windows-tragbar.zip"
+    output = DIST / f"PYT-{number}-windows-portable.zip"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(payload.rglob("*")):
             if path.is_file():
                 archive.write(path, Path("PYT") / path.relative_to(payload))
         # Ein Ordner «data» neben PYT.exe: Damit bleiben die Zeiten im selben Ordner (z. B. auf einem USB-Stick).
-        archive.writestr("PYT/data/LIESMICH.txt", (
+        archive.writestr("PYT/data/README.txt", (
             "In diesem Ordner speichert die tragbare Fassung von PYT deine Zeiten.\r\n"
             "Löschst du den Ordner «data», speichert PYT stattdessen im Ordner «PYT-Daten» in deinem Benutzerordner.\r\n"
+            "\r\n"
+            "The portable edition of PYT stores your times in this folder.\r\n"
+            "If you delete the folder \"data\", PYT stores them in the folder \"PYT-Daten\" in your user folder instead.\r\n"
         ))
     return output
 

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import unittest
 import zipfile
 from datetime import date, datetime
 
 from .helpers import TrackerCase
 
-from pyt.csvexport import build_csv
+from pyt.csvexport import build_csv, list_separator
 from pyt.storage import DATA_VERSION, DEFAULT_CONFIG, StorageError, Store
 
 LABELS = {
@@ -157,6 +159,13 @@ class CsvTests(TrackerCase):
         lines = self._csv_lines(date(2026, 11, 27), date(2026, 11, 27))
         self.assertEqual(len([line for line in lines if line]), 1)
 
+    def test_another_separator_quotes_what_contains_it(self):
+        self.tracker.create_entry({"start": "2026-11-27T08:00", "end": "2026-11-27T09:30", "comment": "Lesen, rechnen; turnen"})
+        data = build_csv(self.tracker.export_rows(date(2026, 11, 27), date(2026, 11, 27)), LABELS, ",")
+        lines = data.decode("utf-8-sig").split("\r\n")
+        self.assertEqual(lines[0], "Datum,Start,Ende,Dauer,Minuten,Projekt,Kommentar,Arbeitgeber")
+        self.assertEqual(lines[1], '2026-11-27,08:00:00,09:30:00,1:30:00,90,Allgemein,"Lesen, rechnen; turnen",')
+
     def test_formula_like_text_is_defused(self):
         self.tracker.create_entry({
             "start": "2026-11-27T08:00", "end": "2026-11-27T09:00",
@@ -172,3 +181,33 @@ class CsvTests(TrackerCase):
         })
         lines = self._csv_lines(date(2026, 11, 27), date(2026, 11, 27))
         self.assertTrue(lines[1].endswith(";Zeile eins Zeile zwei;"))
+
+
+class ListSeparatorTests(unittest.TestCase):
+    """Excel liest CSV-Dateien mit dem «Listentrennzeichen» aus den Regionseinstellungen von Windows."""
+
+    def test_windows_decides(self):
+        self.assertEqual(list_separator("en", "win32", lambda: ";"), ";")  # englisches PYT auf Schweizer Windows
+        self.assertEqual(list_separator("de", "win32", lambda: ","), ",")  # deutsches PYT auf amerikanischem Windows
+        self.assertEqual(list_separator("de", "win32", lambda: "\t"), "\t")
+
+    def test_without_windows_the_language_decides(self):
+        for platform in ("linux", "darwin"):
+            self.assertEqual(list_separator("de", platform), ";")
+            self.assertEqual(list_separator("en", platform), ",")
+
+    def test_odd_answers_fall_back_to_the_language(self):
+        for answer in ("", "ab", " ", '"', "x", None, 7):
+            self.assertEqual(list_separator("de", "win32", lambda: answer), ";", repr(answer))
+            self.assertEqual(list_separator("en", "win32", lambda: answer), ",", repr(answer))
+
+    def test_a_failing_windows_call_does_not_break_the_export(self):
+        def broken():
+            raise OSError("kein Windows")
+
+        with self.assertLogs("pyt.csvexport", level="ERROR"):
+            self.assertEqual(list_separator("en", "win32", broken), ",")
+
+    @unittest.skipUnless(sys.platform == "win32", "nur unter Windows")
+    def test_real_windows_answers_with_one_usable_character(self):
+        self.assertIn(list_separator("de"), ";,\t|:")

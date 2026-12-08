@@ -1,6 +1,7 @@
 """Prüfungen über die Dateien der Weboberfläche und über die Zusagen von PYT.
 
 - Jeder Text, den das Programm benutzt, steht in der Sprachdatei.
+- Jede Übersetzung kennt dieselben Texte mit denselben Platzhaltern.
 - Die Weboberfläche verweist nur auf Dateien, die es gibt, und auf keine Adresse im Internet.
 - Das Programm selbst enthält keinen Code, der ins Internet greift.
 """
@@ -14,12 +15,13 @@ import unittest
 from .helpers import ROOT
 
 from pyt.core import PALETTE
+from pyt.i18n import FALLBACK_LANGUAGE, LANGUAGES
 
 WEB = ROOT / "web"
 PACKAGE = ROOT / "pyt"
 
 GROUPS = (
-    "a11y|action|breaks|card|color|csv|duration|entries|entry|error|header|list|nav|notice|offline|"
+    "a11y|action|breaks|card|color|csv|duration|entries|entry|error|format|header|list|nav|notice|offline|"
     "employer|pause|project|projects|punch|report|search|settings|startup|target|toast|window"
 )
 KEY_LITERAL = re.compile(r"""['"`]((?:%s)\.[a-z0-9_]+)['"`]""" % GROUPS)
@@ -31,6 +33,7 @@ DYNAMIC_KEYS = (
     + ["pause.kind_" + name for name in ("coffee", "meal", "smoke", "toilet", "phone", "other")]
     + ["report.show_" + name for name in ("projects", "employers", "days", "pauses", "moves")]
     + ["settings.hotkey_" + name for name in ("in_use", "failed", "unsupported", "duplicate", "invalid", "needs_modifier")]
+    + ["settings.language_" + code for code in LANGUAGES]
 )
 
 
@@ -91,6 +94,56 @@ class LanguageFileTests(unittest.TestCase):
             self.assertEqual(text.count("{"), text.count("}"), key)
             for name in re.findall(r"\{([^}]*)\}", text):
                 self.assertRegex(name, r"^[a-z_]+$", key)
+
+
+class TranslationTests(unittest.TestCase):
+    """Jede Übersetzung ist vollständig und passt zu den deutschen Texten."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.german = json.loads(read(WEB / "lang" / f"{FALLBACK_LANGUAGE}.json"))
+        cls.others = {
+            code: json.loads(read(WEB / "lang" / f"{code}.json")) for code in LANGUAGES if code != FALLBACK_LANGUAGE
+        }
+
+    def test_there_is_a_file_for_every_language_and_no_other(self):
+        self.assertEqual(sorted(path.stem for path in (WEB / "lang").glob("*.json")), sorted(LANGUAGES))
+        self.assertIn("en", self.others)
+
+    def test_every_translation_has_exactly_the_german_keys_in_the_same_order(self):
+        for code, strings in self.others.items():
+            self.assertEqual(sorted(set(self.german) - set(strings)), [], f"{code}: diese Texte fehlen")
+            self.assertEqual(sorted(set(strings) - set(self.german)), [], f"{code}: diese Texte gibt es nur hier")
+            # Dieselbe Reihenfolge: So lassen sich die Dateien nebeneinander lesen und vergleichen.
+            self.assertEqual(list(strings), list(self.german), code)
+
+    def test_translations_use_the_same_placeholders(self):
+        for code, strings in self.others.items():
+            for key, text in strings.items():
+                self.assertIsInstance(text, str, f"{code}: {key}")
+                self.assertTrue(text.strip() or key == "list.or", f"{code}: {key}")
+                self.assertEqual(text.count("{"), text.count("}"), f"{code}: {key}")
+                self.assertEqual(sorted(re.findall(r"\{([^}]*)\}", text)),
+                                 sorted(re.findall(r"\{([^}]*)\}", self.german[key])), f"{code}: {key}")
+                # Gleich viele Zeilen: Die Beispiel-Aktivitäten etwa stehen eine pro Zeile.
+                self.assertEqual(text.count("\n"), self.german[key].count("\n"), f"{code}: {key}")
+
+    def test_english_has_no_german_leftovers(self):
+        english = self.others["en"]
+        for key, text in english.items():
+            for sign in "«»ßäöüÄÖÜ":
+                # Nur der Name der Sprache «Deutsch» und die deutsche Bezeichnung in Klammern dürfen bleiben.
+                self.assertNotIn(sign, text, key)
+        # Wer die falsche Sprache erwischt hat, findet die Einstellung trotzdem: Sie nennt beide Wörter.
+        self.assertIn("Sprache", english["settings.language"])
+        self.assertIn("Language", self.german["settings.language"])
+        self.assertEqual(english["settings.language_de"], self.german["settings.language_de"])
+        self.assertEqual(english["settings.language_en"], self.german["settings.language_en"])
+
+    def test_page_tells_people_without_javascript_in_both_languages(self):
+        html = read(WEB / "index.html")
+        self.assertIn("PYT braucht JavaScript", html)
+        self.assertIn('lang="en">PYT needs JavaScript', html)
 
 
 class WebFileTests(unittest.TestCase):

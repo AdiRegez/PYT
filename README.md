@@ -2,307 +2,326 @@
 
 # PYT – Punch Your Time
 
-PYT ist eine Stempeluhr für den eigenen Computer. Du stempelst mit einem Klick, einem Tastenkürzel oder einem USB-Pedal ein und aus, wahlweise auf Projekte, und schreibst bei Bedarf dazu, was du gemacht hast. Dazu erinnert dich PYT an Bewegungspausen und an feste Aufgaben im Tag.
+**English** · [Deutsch](README.de.md)
 
-Version 1.0.0 Beta 1 (`1.0.0b1`) ist die erste Beta. Seit 0.3.0 neu sind ein Aussehen im Stil alter Comics mit einer Uhrfigur als Logo, Arbeitgeber mit Tagessoll, Pausen mit einem Klick auf ein Symbol und eine Auswertung mit Filtern.
+PYT is a punch clock for your own computer. You punch in and out with a click, a keyboard shortcut or a USB foot pedal, on projects if you like, and you can note what you did. PYT also reminds you to take movement breaks and of fixed tasks during the day.
 
-![Die Stempeluhr im Browser](docs/stempeluhr.png)
+Version 1.0.0 Beta 2 (`1.0.0b2`) speaks English and German. What changes from version to version is listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Was PYT kann
+![The punch clock in the browser](docs/en/punch-clock.png)
 
-- **Stempeln mit einem Klick.** Eine grosse Taste stempelt ein und aus. Jedes Projekt hat eine eigene Taste; ein Klick darauf stempelt um.
-- **Pedal oder Tastenkürzel** (Windows). PYT reagiert auf eine frei wählbare Taste, auch wenn ein anderes Programm im Vordergrund ist.
-- **Kommentare.** Zu jedem Zeitabschnitt kannst du notieren, was du gemacht hast, sofort oder später. Du musst nicht.
-- **Suche.** Unter «Einträge» durchsuchst du alle Kommentare und Projektnamen und springst vom Treffer zum Tag.
-- **Korrigieren.** Abschnitte lassen sich nachtragen, ändern und löschen. Zeiten, die du von Hand einträgst oder änderst, sind rot gestempelt; Zeiten, die die Uhr gestempelt hat, schwarz.
-- **Arbeitgeber und Tagessoll.** Jedes Projekt gehört auf Wunsch zu einem Arbeitgeber. Pro Arbeitgeber legst du fest, wie viele Stunden und Minuten du am Tag für ihn arbeiten musst. Ist das Soll erreicht, meldet sich PYT.
-- **Pausen mit einem Klick.** Sechs Symbole (Kaffee, Essen, Zigarette, Toilette, Telefon, Sonstiges) stempeln aus und merken sich, wofür. Beim Einstempeln hält PYT fest, wie lange die Pause war.
-- **Auswertung.** Summen pro Tag, Projekt und Arbeitgeber, dazu Pausen und Bewegungspausen, für einen frei wählbaren Zeitraum. Jeder Abschnitt lässt sich ein- und ausblenden. Dazu ein CSV-Export für Excel.
-- **Bewegungspausen und Arbeitsanker.** Ein Tagesprogramm erinnert dich in Abständen an eine Bewegungspause und zu festen Uhrzeiten an eine Aufgabe wie «Mails checken».
-- **Vergessenes Ausstempeln abfangen.** PYT merkt, wenn der Computer im Ruhezustand war oder das Programm unsauber beendet wurde, und fragt nach.
+## What PYT does
 
-## Deine Daten bleiben bei dir
+- **Punch with one click.** One big key punches in and out. Every project has a key of its own; a click on it switches the clock to that project.
+- **Pedal or keyboard shortcut** (Windows). PYT reacts to a key of your choice, even while another program is in the foreground.
+- **Comments.** For every entry you can note what you did, right away or later. You don't have to.
+- **Search.** Under “Entries” you search all comments and project names and jump from a result to its day.
+- **Corrections.** Entries can be added, changed and deleted. Times you enter or change by hand are stamped red; times stamped by the clock are black.
+- **Employers and daily targets.** A project can belong to an employer. For each employer you set how many hours and minutes you have to work for them per day. When the target is reached, PYT lets you know.
+- **Breaks with one click.** Six symbols (coffee, meal, cigarette, toilet, phone, other) punch you out and remember what for. When you punch back in, PYT records how long the break lasted.
+- **Report.** Totals per day, project and employer, plus breaks and movement breaks, for any period. Each section can be shown or hidden. There is a CSV export for Excel.
+- **Movement breaks and work anchors.** A day plan reminds you at intervals to take a movement break and, at fixed times, of a task such as “Check mail”.
+- **Catches a forgotten punch-out.** PYT notices when the computer was asleep or the program was not closed properly, and asks.
+- **English and German.** PYT uses your computer's language. Under *Settings → Behavior → Language* you choose it yourself; the page, the program window and the notifications switch at once.
 
-- Alle Daten liegen als lesbare JSON-Dateien auf deinem Computer.
-- PYT enthält keine Internet-Funktion. Es sendet nichts, lädt nichts nach und sucht nicht nach Updates.
-- Die Weboberfläche kommt von einem kleinen Server, der nur auf diesem Computer erreichbar ist (Adresse `127.0.0.1`). Andere Geräte im Netz sehen ihn nicht.
-- Schriften, Bilder und Logo liegen im Programmordner. Die Seite lädt nichts aus dem Internet.
-- Automatische Tests wachen über diese Zusagen (`tests/test_web.py`).
+## Your data stays with you
 
-## Installieren
+- All data is stored as readable JSON files on your computer.
+- PYT has no internet features. It sends nothing, downloads nothing and does not look for updates.
+- The web interface comes from a small server that can only be reached on this computer (address `127.0.0.1`). Other devices on the network do not see it.
+- Fonts, images and logo are in the program folder. The page loads nothing from the internet.
+- Automated tests guard these promises (`tests/test_web.py`).
 
-Es gibt zwei Wege. Beide benutzen denselben Datenordner; du kannst jederzeit wechseln.
+## Install
 
-### Mit der Setup-Datei (Windows, ohne Python)
+There are two ways. Both use the same data folder; you can switch at any time.
 
-`PYT-Setup-1.0.0b1.exe` richtet PYT für dein Benutzerkonto ein. Administratorrechte braucht es nicht. Der Installer legt einen Eintrag im Startmenü an, auf Wunsch eine Verknüpfung auf dem Desktop und einen Autostart bei der Anmeldung. Unter *Einstellungen → Apps* lässt sich PYT wieder entfernen; deine Zeiten bleiben dabei erhalten.
+### With the setup file (Windows, no Python needed)
 
-Daneben gibt es `PYT-1.0.0b1-windows-tragbar.zip`: entpacken und `PYT.exe` starten, zum Beispiel von einem USB-Stick. Diese Fassung speichert die Zeiten im Ordner `data` neben `PYT.exe`.
+The files are on the [Releases](https://github.com/AdiRegez/PYT/releases) page.
 
-Beide Dateien baust du aus diesem Ordner selbst, siehe [Windows-Fassung bauen](#windows-fassung-bauen).
+`PYT-Setup-1.0.0b2.exe` sets up PYT for your user account. It needs no administrator rights. The installer creates a Start menu entry and, if you wish, a desktop shortcut and an autostart at sign-in. It speaks English and German and follows the display language of Windows. PYT can be removed again under *Settings → Apps*; your times are kept.
 
-Die Setup-Datei ist nicht signiert. Windows zeigt deshalb beim ersten Start «Der Computer wurde durch Windows geschützt». Mit *Weitere Informationen* → *Trotzdem ausführen* geht es weiter.
+There is also `PYT-1.0.0b2-windows-portable.zip`: unpack it and start `PYT.exe`, for example from a USB stick. This portable edition stores the times in the folder `data` next to `PYT.exe`.
 
-### Aus dem Quelltext (mit Python)
+You can also build both files from the source yourself, see [Building the Windows edition](#building-the-windows-edition).
 
-Voraussetzungen:
+The setup file is not signed. That is why Windows shows “Windows protected your PC” at the first start. *More info* → *Run anyway* continues.
 
-- Windows 10 oder 11. Unter Linux läuft PYT ebenfalls, dort ohne Pedal und Tastenkürzel. macOS ist ungeprüft.
-- Python 3.11 oder neuer, von [python.org](https://www.python.org/downloads/) oder aus dem Microsoft Store. Zusätzliche Pakete braucht es nicht.
-- Ein aktueller Browser (Edge, Chrome oder Firefox).
+### From source (with Python)
 
-So startest du:
+Requirements:
 
-1. Den Ordner `PYT` an einen beliebigen Ort entpacken.
-2. `PYT-starten.bat` doppelklicken. Ein Doppelklick auf `PYT.pyw` geht ebenfalls.
+- Windows 10 or 11. PYT also runs on Linux, there without pedal and keyboard shortcuts. macOS is untested.
+- Python 3.11 or newer, from [python.org](https://www.python.org/downloads/) or the Microsoft Store. No additional packages are needed.
+- A current browser (Edge, Chrome or Firefox).
 
-Unter Linux startest du mit `python3 PYT.pyw`. Startet PYT nicht, zeigt `PYT-Diagnose.bat` in einem Konsolenfenster, woran es liegt.
+To start:
 
-## Das Programmfenster
+1. Unpack the folder `PYT` anywhere you like.
+2. Double-click `PYT-starten.bat`. A double-click on `PYT.pyw` works too.
 
-![Das Programmfenster: ausgestempelt und während die Zeit läuft](docs/programmfenster.png)
+On Linux you start with `python3 PYT.pyw`. If PYT does not start, `PYT-Diagnose.bat` shows the reason in a console window.
 
-Nach dem Start erscheint ein kleines Programmfenster, und der Browser öffnet die Stempeluhr. Solange das Programmfenster offen ist, funktionieren die Seite im Browser, das Pedal und die Erinnerungen. Den Browser darfst du schliessen; die Zeit läuft weiter.
+## The program window
 
-Im Programmfenster stempelst du mit der grossen Taste, auch mit der Leertaste oder der Eingabetaste. Läuft die Zeit, ist das Feld orange und die Taste eingerastet. Du beendest PYT mit «Beenden». Läuft dabei noch die Zeit, wird ausgestempelt.
+![The program window: punched out and while the time is running](docs/en/program-window.png)
 
-Das Fenster folgt der Windows-Einstellung für helle oder dunkle Apps.
+After the start a small program window appears, and the browser opens the punch clock. As long as the program window is open, the page in the browser, the pedal and the reminders work. You may close the browser; the time keeps running.
 
-Wie das Favicon im Browser zeigt auch das Symbol von PYT, ob die Zeit läuft: Beim Einstempeln legt Windows ein grünes Lämpchen unten rechts auf die Schaltfläche in der Taskleiste, und das Fenster selbst bekommt den grünen Handschuh (Titelleiste, Alt+Tab). Das Lämpchen ist der Weg, den Windows für einen Zustand vorsieht; ein geändertes Fenstersymbol übernimmt die Taskleiste unter Windows 11 und bei angehefteten Programmen oft nicht.
+In the program window you punch with the big key, also with the space bar or the Enter key. While the time is running, the panel is orange and the key stays latched. You quit PYT with “Quit”. If the time is still running, PYT punches you out.
 
-Favicon und Titel im Browser-Tab wechseln sofort, auch wenn der Tab gerade im Hintergrund liegt: PYT meldet jede Änderung über eine offene Verbindung (`/api/events`), und solche Meldungen bremst der Browser in Hintergrund-Tabs nicht. Sind mehrere PYT-Tabs offen, hält nur einer die Verbindung und gibt die Meldungen an die anderen weiter. Legt Edge oder Chrome einen lange unbenutzten Tab schlafen, wechselt das Symbol erst beim Öffnen; dagegen hilft eine Ausnahme für `127.0.0.1` (Chrome: *Einstellungen → Leistung → Diese Websites immer aktiv lassen*; Edge: *Einstellungen → System und Leistung*, bei den schlafenden Registerkarten die Liste der Websites, die nie schlafen sollen).
+The window follows the Windows setting for light or dark apps.
 
-Zusätze beim Start (hinter `PYT.exe` oder `PYT.pyw`):
+Like the favicon in the browser, PYT's icon shows whether the time is running: when you punch in, Windows puts a small green lamp at the bottom right of the taskbar button, and the window itself gets the green glove (title bar, Alt+Tab). The lamp is the way Windows provides for showing a state; Windows 11 and pinned programs often do not pick up a changed window icon in the taskbar.
 
-| Zusatz | Wirkung |
+Favicon and title in the browser tab change at once, even when the tab is in the background: PYT announces every change over an open connection (`/api/events`), and browsers do not slow such messages down in background tabs. If several PYT tabs are open, only one holds the connection and passes the messages on to the others. If Edge or Chrome puts a long-unused tab to sleep, the icon only changes when you open the tab; an exception for `127.0.0.1` helps (Chrome: *Settings → Performance → Always keep these sites active*; Edge: *Settings → System and performance*, the list of sites that should never be put to sleep).
+
+Start options (after `PYT.exe` or `PYT.pyw`):
+
+| Option | Effect |
 |---|---|
-| `--no-browser` | den Browser beim Start nicht öffnen |
-| `--minimized` | das Programmfenster verkleinert starten |
-| `--plain-window` | das Programmfenster schlicht anzeigen, aus gewöhnlichen Knöpfen |
-| `--data ORDNER` | einen anderen Datenordner benutzen |
-| `--port NUMMER` | einen anderen Port für die Seite benutzen |
-| `--quit` | ein laufendes PYT beenden; es stempelt dabei aus |
-| `--no-window` | ohne Programmfenster starten (Beenden im Browser oder mit Ctrl+C) |
+| `--no-browser` | do not open the browser at start |
+| `--minimized` | start with the program window minimized |
+| `--plain-window` | show the program window in plain form, made of ordinary buttons |
+| `--data FOLDER` | use a different data folder |
+| `--port NUMBER` | use a different port for the page |
+| `--quit` | quit a running PYT; it punches you out |
+| `--no-window` | start without the program window (quit in the browser or with Ctrl+C) |
 
-Das schlichte Fenster erscheint auch von selbst, falls sich das gezeichnete auf einem Computer nicht aufbauen lässt. Der Grund steht dann in `pyt.log`.
+The plain window also appears by itself if the drawn one cannot be built on a computer. The reason is then in `pyt.log`.
 
-Soll PYT bei jeder Anmeldung starten, kreuz das im Installer an. Ohne Installer legst du eine Verknüpfung zu `PYT-starten.bat` in den Autostart-Ordner; du öffnest ihn mit `Win+R` und der Eingabe `shell:startup`.
+If PYT should start at every sign-in, tick that in the installer. Without the installer, put a shortcut to `PYT-starten.bat` into the startup folder; you open it with `Win+R` and `shell:startup`.
 
-## Pedal einrichten
+## Setting up the pedal
 
-Das Pedal meldet sich am Computer als Tastatur und sendet eine einzige Taste.
+The pedal shows up on the computer as a keyboard and sends a single key.
 
-1. Leg mit der Software des Pedal-Herstellers fest, dass das Pedal die Taste **F13** sendet. Diese Taste gibt es auf normalen Tastaturen nicht.
-2. In PYT steht unter *Einstellungen → Pedal und Tastenkürzel* bereits F13. Dort siehst du auch, ob die Taste angemeldet werden konnte.
+1. Use the pedal manufacturer's software to make the pedal send the key **F13**. Ordinary keyboards do not have this key.
+2. In PYT, *Settings → Pedal and keyboard shortcuts* already says F13. There you also see whether the key could be registered.
 
-Lässt sich F13 am Pedal nicht einstellen, nimm eine ungewöhnliche Kombination wie `Ctrl+Alt+Shift+F12` und trag dieselbe in PYT ein.
+If F13 cannot be set on the pedal, take an unusual combination such as `Ctrl+Alt+Shift+F12` and enter the same one in PYT.
 
-Ohne Pedal stempelst du mit dem zweiten Tastenkürzel (Vorgabe `Ctrl+Alt+Shift+P`), im Browser oder im Programmfenster.
+Without a pedal you punch with the second shortcut (default `Ctrl+Alt+Shift+P`), in the browser or in the program window.
 
-Nach einem Druck aufs Pedal blendet PYT unten rechts kurz ein, was geschehen ist. Die Karte ist orange, wenn die Zeit jetzt läuft, und hell nach dem Ausstempeln. Dieselbe Einblendung meldet ein erreichtes Tagessoll.
+After a press on the pedal, PYT briefly shows at the bottom right what happened. The card is orange when the time is now running, and light after punching out. The same pop-up announces a daily target that has been reached.
 
-![Die Einblendung nach dem Ein- und nach dem Ausstempeln](docs/einblendung.png)
+![The pop-up after punching in and after punching out](docs/en/toast.png)
 
-Windows meldet PYT nur die angemeldeten Tasten. Was du sonst tippst, erfährt PYT nicht.
+Windows only tells PYT about the registered keys. PYT never learns what else you type.
 
-## Arbeitgeber und Tagessoll
+## Employers and daily targets
 
-Unter «Projekte» legst du Arbeitgeber an und gibst jedem ein Tagessoll in Stunden und Minuten (0 und 0 heisst: kein Soll). In der Liste der Projekte wählst du für jedes Projekt seinen Arbeitgeber; ein Arbeitgeber kann mehrere Projekte haben. Auch «Allgemein», die Zeit ohne Projekt, steht dort und lässt sich einem Arbeitgeber zuschreiben.
+Under “Projects” you create employers and give each a daily target in hours and minutes (0 and 0 means: no target). In the list of projects you choose the employer for each project; an employer can have several projects. “General”, the time without a project, is listed there too and can be assigned to an employer.
 
-![Die Meldung «Tagessoll erreicht»](docs/tagessoll.png)
+![The notice “Daily target reached”](docs/en/daily-target.png)
 
-Die Stempeluhr zeigt für jeden Arbeitgeber mit Soll einen Balken: gearbeitet von Soll. Ist das Soll von heute erreicht, erscheint einmal am Tag die Meldung «Tagessoll erreicht!» mit der tanzenden Uhrfigur, dazu eine Einblendung und ein Ton. Die Meldung kommt beim Ausstempeln oder innert einer halben Minute, während die Uhr läuft.
+For every employer with a target the punch clock shows a bar: worked of target. When today's target is reached, the notice “Daily target reached!” appears once a day with the dancing clock character, plus a pop-up and a sound. The notice comes when you punch out, or within half a minute while the clock is running.
 
-## Pausen festhalten
+## Recording breaks
 
-Auf der Stempeluhr und unter «Pausen» stehen sechs Symbole: Kaffeepause, Essenspause, Zigarettenpause, Toilettenpause, Telefonpause und sonstige Pause. Ein Klick stempelt aus und merkt sich die Art. Stempelst du wieder ein, hält PYT die Pause mit Beginn, Ende und Art fest. Gewöhnliches Ausstempeln, etwa mit dem Pedal, beginnt eine «sonstige Pause»; solange sie läuft, änderst du die Art mit einem Klick auf ein anderes Symbol.
+The punch clock and the “Breaks” view show six symbols: coffee break, meal break, cigarette break, toilet break, phone break and other break. A click punches you out and remembers the kind. When you punch back in, PYT records the break with start, end and kind. Ordinary punching out, with the pedal for instance, starts an “other break”; while it lasts, a click on another symbol changes the kind.
 
-Drei Regeln halten die Liste sauber: Pausen unter einer Minute zählen nicht. Stempelst du erst an einem anderen Tag wieder ein, war es Feierabend und keine Pause. Und der Wechsel von einem Projekt aufs andere ist keine Pause.
+Three rules keep the list clean: breaks shorter than a minute do not count. If you only punch back in on another day, you had finished for the day and it was not a break. And switching from one project to another is not a break.
 
-## Bewegungspausen und Arbeitsanker
+## Movement breaks and work anchors
 
-![Die Ansicht «Pausen»](docs/pausen.png)
+![The “Breaks” view](docs/en/breaks.png)
 
-Unter «Pausen» richtest du Tagesprogramme ein. Jede Aktivität hat dort ein eigenes Feld; die Reihenfolge änderst du durch Ziehen am Griff oder mit den Pfeilen. Ein Tagesprogramm legt fest:
+Under “Breaks” you set up day plans. Every activity has its own field there; you change the order by dragging the handle or with the arrows. A day plan defines:
 
-- **Frequenz.** Nach wie vielen Minuten PYT an eine Bewegungspause erinnert.
-- **Aktivitäten.** Was du dann tun sollst, zum Beispiel «Aufstehen und 10× Hampelmann». PYT schlägt die Aktivitäten der Reihe nach vor.
-- **Benachrichtigungspausen.** Zeiten, in denen nichts erscheint, zum Beispiel über Mittag.
-- **Fixe Arbeitsanker.** Uhrzeiten, zu denen PYT an eine feste Aufgabe erinnert, zum Beispiel «Mails checken». Wer Mails nur zu festen Zeiten liest, muss nicht ständig nachsehen.
+- **Frequency.** After how many minutes PYT reminds you to take a movement break.
+- **Activities.** What you should do then, for example “Stand up and do 10 jumping jacks”. PYT suggests the activities in turn.
+- **Quiet times.** Times during which nothing appears, over lunch for example.
+- **Fixed work anchors.** Times at which PYT reminds you of a fixed task, for example “Check mail”. If you only read mail at fixed times, you do not have to keep checking.
 
-Du kannst mehrere Tagesprogramme anlegen. Eines kannst du als Standard festlegen; es läuft bei jedem Start von PYT von selbst los. Für einen einzelnen Tag wählst du ein anderes oder keines. Beim ersten Start legt PYT das Beispiel «Bürotag» an. Es läuft erst, wenn du es wählst.
+You can create several day plans. One of them can be the default; it starts by itself every time PYT starts. For a single day you pick a different one or none. At the first start PYT creates the example “Office day”. It only runs once you choose it.
 
-**So wird gezählt.** In der Vorgabe erinnert ein Programm nur, während du eingestempelt bist, und es zählt die gestempelte Arbeitszeit. Wer mindestens drei Minuten ausgestempelt ist, hat Pause gemacht; die Zählung beginnt dann von vorn. Dasselbe gilt nach einer Benachrichtigungspause und nach dem Ruhezustand des Computers. Auch die Arbeitsanker erscheinen in der Vorgabe nur, während die Zeit läuft. Wahlweise richtet sich ein Programm nach der Uhr, unabhängig vom Stempeln.
+**How it counts.** By default a plan only reminds you while you are punched in, and it counts the punched working time. If you are punched out for at least three minutes, you have taken a break; the count then starts over. The same applies after a quiet time and after the computer was asleep. By default the work anchors, too, only appear while the time is running. Alternatively a plan follows the clock, regardless of punching.
 
-**So meldet sich PYT.** Eine Erinnerung erscheint als Karte über allen anderen Programmen, dazu im Browser und mit einem Ton. Die Karte hat einen roten Kopf, aus dem die Uhrfigur mit Zylinder auf dich zeigt, einen dunklen Rand und sitzt auf einem dunklen Sockel; so hebt sie sich von hellen wie von dunklen Fenstern ab. Sie nimmt dem Programm, in dem du gerade tippst, den Fokus nicht weg. Du antwortest mit «Gemacht», «In 5 Min. erinnern» oder «Auslassen». Für eine Sitzung schaltest du unter «Pausen» für eine Weile auf Ruhe; fällige Erinnerungen kommen danach.
+**How PYT reminds you.** A reminder appears as a card above all other programs, also in the browser and with a sound. The card has a red head from which the clock character in a top hat points at you, a dark border, and sits on a dark base; that makes it stand out from light and dark windows alike. It does not take the focus away from the program you are typing in. You answer with “Done”, “Remind me in 5 min” or “Skip”. For a meeting you mute the reminders for a while under “Breaks”; reminders that fall due come afterwards.
 
-![Die Erinnerung an eine Bewegungspause](docs/erinnerung.png)
+![The reminder to take a movement break](docs/en/reminder.png)
 
-Eine Bewegungspause unterbricht die Zeiterfassung nicht. Kurze Pausen gehören zur Arbeitszeit.
+A movement break does not interrupt time tracking. Short breaks are part of working time.
 
-## Suche
+## Search
 
-![Die Suche in den Einträgen](docs/suche.png)
+![The search in the entries](docs/en/search.png)
 
-Das Suchfeld unter «Einträge» durchsucht die Kommentare und Projektnamen aller Abschnitte. Gross- und Kleinschreibung, Umlaute und Akzente spielen keine Rolle; bei mehreren Wörtern müssen alle im selben Abschnitt vorkommen. Ein Klick auf einen Treffer zeigt den Tag mit dem hervorgehobenen Abschnitt.
+The search field under “Entries” searches the comments and project names of all entries. Upper and lower case, umlauts and accents make no difference; with several words, all of them have to occur in the same entry. A click on a result shows the day with the entry highlighted.
 
-## Auswertung
+## Report
 
-![Die Auswertung](docs/auswertung.png)
+![The report](docs/en/report.png)
 
-Die Auswertung zeigt für eine Woche, einen Monat oder einen eigenen Zeitraum die Summe und darunter fünf Abschnitte: Projekte, Arbeitgeber (mit Tagessoll und der Zahl der Tage, an denen es erreicht war), Tage, Pausen nach Art und Bewegungspausen. Mit den Knöpfen hinter «Zeigen» blendest du jeden Abschnitt ein oder aus; PYT merkt sich die Auswahl. Die Auswahl «Arbeitgeber» schränkt Summe, Projekte und Tage auf einen Arbeitgeber ein. Unter «Alle Pausen zeigen und ändern» korrigierst du die Art einer Pause oder löschst sie. «Als CSV-Datei speichern» schreibt alle Abschnitte des Zeitraums in eine Datei, die Excel öffnet; die letzte Spalte nennt den Arbeitgeber.
+For a week, a month or a period of your own the report shows the total and below it five sections: projects, employers (with the daily target and the number of days on which it was reached), days, breaks by kind and movement breaks. With the buttons after “Show” you show or hide each section; PYT remembers the choice. The “Employer” selection limits total, projects and days to one employer. Under “Show and edit the breaks” you correct the kind of a break or delete it. “Save as a CSV file” writes all entries of the period into a file that Excel opens; the last column names the employer. On Windows PYT separates the columns with the list separator from the regional settings (a comma in the USA and the UK, a semicolon in Switzerland and Germany): Excel goes by the same character.
 
-## Wo die Daten liegen
+Dates follow the language: German uses the Swiss notation (27.11.2026). English uses the notation of the English that is set in your browser, British notation otherwise. Times are always shown in the 24-hour format.
 
-Unter Windows im Ordner `PYT-Daten` in deinem Benutzerordner, also `C:\Users\<Name>\PYT-Daten`. In PYT führt *Einstellungen → Daten → Ordner öffnen* dorthin.
+## Where the data is
 
-Der Ort ist bewusst gewählt. Er liegt ausserhalb der Ordner, die OneDrive üblicherweise in die Cloud kopiert (Dokumente, Desktop, Bilder). Und er bleibt erhalten, wenn PYT oder Python neu installiert, aktualisiert oder entfernt wird.
+On Windows in the folder `PYT-Daten` (“PYT data”) in your user folder, that is `C:\Users\<name>\PYT-Daten`. In PYT, *Settings → Data → Open folder* takes you there.
 
-| Datei | Inhalt |
+The place is chosen on purpose. It is outside the folders that OneDrive usually copies to the cloud (Documents, Desktop, Pictures). And it survives when PYT or Python is reinstalled, updated or removed.
+
+| File | Contents |
 |---|---|
-| `entries/JJJJ-MM.json` | abgeschlossene Zeitabschnitte, eine Datei pro Monat |
-| `projects.json` | Projekte |
-| `employers.json` | Arbeitgeber mit Tagessoll, dazu der Arbeitgeber von «Allgemein» |
-| `pauses/JJJJ-MM.json` | Pausen mit Beginn, Ende und Art, eine Datei pro Monat |
-| `health.json` | Tagesprogramme für Bewegungspausen und Arbeitsanker |
-| `breaks/JJJJ-MM.json` | beantwortete Erinnerungen (gemacht oder ausgelassen) |
-| `state.json` | laufender Abschnitt, laufende Pause und offene Hinweise |
-| `config.json` | Einstellungen |
-| `backups/` | tägliche Sicherung als ZIP, die letzten 30 bleiben erhalten |
-| `pyt.log` | Protokoll für die Fehlersuche |
+| `entries/YYYY-MM.json` | finished entries, one file per month |
+| `projects.json` | projects |
+| `employers.json` | employers with their daily target, plus the employer of “General” |
+| `pauses/YYYY-MM.json` | breaks with start, end and kind, one file per month |
+| `health.json` | day plans for movement breaks and work anchors |
+| `breaks/YYYY-MM.json` | answered reminders (done or skipped) |
+| `state.json` | the running entry, the running break and open notices |
+| `config.json` | settings |
+| `backups/` | a daily backup as a ZIP file; the last 30 are kept |
+| `pyt.log` | log for troubleshooting |
 
-Liegt neben `PYT.pyw` oder `PYT.exe` ein Ordner `data`, benutzt PYT diesen (praktisch für einen USB-Stick). Die Datei `.gitignore` schliesst ihn aus, damit keine Zeitdaten in ein Repository geraten.
+If there is a folder `data` next to `PYT.pyw` or `PYT.exe`, PYT uses that one (handy for a USB stick). The file `.gitignore` excludes it so that no time data ends up in a repository.
 
-Eine Sicherung spielst du zurück, indem du PYT beendest und den Inhalt des ZIP in den Datenordner entpackst.
+To restore a backup, quit PYT and unpack the contents of the ZIP file into the data folder.
 
-## Windows-Fassung bauen
+## Building the Windows edition
 
-Aus diesem Ordner entstehen die Setup-Datei und die tragbare Fassung. Das geht nur unter Windows.
+The setup file and the portable edition are built from this folder. This works on Windows only.
 
-Du brauchst:
+You need:
 
-- Python 3.11 oder neuer, von [python.org](https://www.python.org/downloads/) oder aus dem Microsoft Store.
-- beim ersten Mal eine Internetverbindung. Sie lädt das Werkzeug PyInstaller, das Python und PYT zu einer `PYT.exe` verpackt. Das betrifft nur den Bau; PYT selbst greift nie aufs Internet zu.
-- für die Setup-Datei das freie Programm NSIS. Fehlt es, bietet das Skript an, es zu installieren.
+- Python 3.11 or newer, from [python.org](https://www.python.org/downloads/) or the Microsoft Store.
+- an internet connection the first time. It downloads the tool PyInstaller, which packs Python and PYT into one `PYT.exe`. This only concerns the build; PYT itself never accesses the internet.
+- for the setup file, the free program NSIS. If it is missing, the script offers to install it.
 
-Dann `Setup-bauen.bat` doppelklicken. Das Skript
+Then double-click `Setup-bauen.bat` (“build setup”; its messages are in German). The script
 
-1. lässt die automatischen Tests laufen,
-2. verpackt PYT mit PyInstaller,
-3. probiert das verpackte Programm aus: Selbstprüfung, ein echter Start in einem Wegwerf-Ordner, sauberes Beenden,
-4. legt die Lizenztexte dazu,
-5. baut mit NSIS die Setup-Datei,
-6. legt die tragbare Fassung als ZIP ab.
+1. runs the automated tests,
+2. packs PYT with PyInstaller,
+3. tries out the packed program: self-check, a real start in a throwaway folder, a clean exit,
+4. adds the license texts,
+5. builds the setup file with NSIS,
+6. stores the portable edition as a ZIP file.
 
-Das Ergebnis liegt im Ordner `dist`. Die Werkzeuge landen im Ordner `build`; beide Ordner darfst du jederzeit löschen. `Setup-bauen.bat --skip-tests` überspringt Schritt 1, `--skip-check` Schritt 3.
+The result is in the folder `dist`. The tools end up in the folder `build`; you may delete both folders at any time. `Setup-bauen.bat --skip-tests` skips step 1, `--skip-check` step 3.
 
-Für die Einrichtung auf mehreren Computern läuft die Setup-Datei auch still: `PYT-Setup-1.0.0b1.exe /S`, dazu nach Wunsch `/AUTOSTART=1` und `/DESKTOP=0`.
+For setting up several computers the setup file also runs silently: `PYT-Setup-1.0.0b2.exe /S`, with `/AUTOSTART=1` and `/DESKTOP=0` if you wish. `/LANGUAGE=en` or `/LANGUAGE=de` sets the installer's language.
 
-## Auf GitHub bauen
+## Building on GitHub
 
-Wie du das Projekt privat auf GitHub stellst, steht Schritt für Schritt in `GITHUB-ANLEITUNG.md`. Liegt das Projekt auf GitHub, baut der Auftrag `.github/workflows/windows.yml` PYT bei jedem Hochladen auf «main» auf einem Windows-Rechner von GitHub: Er führt die Tests mit Python 3.11, 3.12 und 3.13 aus, baut `PYT.exe`, Setup-Datei und tragbare Fassung (mit `--strict`: ohne vollständige Lizenztexte oder ohne NSIS bricht er ab), richtet die Setup-Datei still ein, prüft sie mit `packaging/windows/installer-test.ps1` und entfernt sie wieder. Die fertigen Dateien liegen danach beim Lauf unter «Artifacts».
+The job `.github/workflows/windows.yml` builds PYT on a Windows machine at GitHub every time something is uploaded to `main`: it runs the tests with Python 3.11, 3.12 and 3.13, builds `PYT.exe`, the setup file and the portable edition (with `--strict`: without complete license texts or without NSIS it stops), sets the setup file up silently, checks it with `packaging/windows/installer-test.ps1` and removes it again. Afterwards the finished files are attached to the run under “Artifacts”.
 
-Eine Version unter «Releases» entsteht, wenn du den Bau unter *Actions → Windows → Run workflow* mit dem Häkchen «Als Version veröffentlichen» startest; der Tag heisst dann `v` plus die Version aus `pyt/__init__.py`, also `v1.0.0b1`. Mit Git geht es auch über einen hochgeladenen Tag; er muss zur Version passen. Versionen mit `a`, `b` oder `rc` am Ende erscheinen dort als Vorabversion. Den Text des Eintrags liefert `packaging/windows/release-notes.md`.
+A version under “Releases” is created when you start the build under *Actions → Windows → Run workflow* with the box “Als Version veröffentlichen” (publish as a version) ticked; the tag is then `v` plus the version from `pyt/__init__.py`, that is `v1.0.0b2`. With Git a pushed tag works as well; it has to match the version. Versions ending in `a`, `b` or `rc` appear there as pre-releases. The text of the release comes from `packaging/windows/release-notes.md`.
 
-Python schreibt die Beta als `1.0.0b1`. Windows verlangt für exe-Datei und Installer reine Zahlen; dort steht `1.0.0`, der Name der Setup-Datei behält die volle Version.
+Python writes the beta as `1.0.0b2`. Windows demands plain numbers for the exe file and the installer; there it says `1.0.0`, while the name of the setup file keeps the full version.
 
-## Aufbau
+## Structure
 
-PYT besteht aus Python (Programm), HTML, CSS und JavaScript (Weboberfläche) und JSON (Daten und Texte).
+PYT consists of Python (program), HTML, CSS and JavaScript (web interface) and JSON (data and texts). The comments in the code are in German.
 
 ```
-PYT.pyw                Start
-PYT-starten.bat        Start unter Windows ohne Konsolenfenster
-PYT-Diagnose.bat       Start mit Konsolenfenster, für die Fehlersuche
-Tests-ausfuehren.bat   führt die automatischen Tests aus
-Setup-bauen.bat        baut die Setup-Datei und die tragbare Fassung für Windows
-LICENSE                die Lizenz (MIT)
-pyt/                   das Programm
-  core.py              Zeiterfassung: Abschnitte, Projekte, Arbeitgeber, Pausen, Auswertung, Suche
-  health.py            Bewegungspausen und Arbeitsanker: Tagesprogramme und ihr Ablauf
-  storage.py           Lesen und Schreiben der JSON-Dateien, Sicherungen
-  server.py            lokaler Webserver und Schnittstelle zur Weboberfläche, meldet Änderungen sofort
-  window.py            das Programmfenster, die Einblendung und die Erinnerung
-  taskbar.py           Lämpchen in der Windows-Taskleiste, solange die Zeit läuft
-  look.py              Farben und Formen dieser Fenster, passend zur Weboberfläche
-  paint.py             zeichnet runde Flächen, Tasten und Sockel als Bilder
-  hotkey.py            Tastenkürzel für Pedal und Tastatur (Windows)
-  selfcheck.py         Selbstprüfung des verpackten Programms
-  app.py               fügt alles zusammen
-web/                   die Weboberfläche
+PYT.pyw                start
+PYT-starten.bat        start on Windows without a console window
+PYT-Diagnose.bat       start with a console window, for troubleshooting
+Tests-ausfuehren.bat   runs the automated tests
+Setup-bauen.bat        builds the setup file and the portable edition for Windows
+LICENSE                the license (MIT)
+CHANGELOG.md           what changes from version to version
+CONTRIBUTING.md        reporting bugs, taking part, contributing a language
+SECURITY.md            reporting security problems in confidence
+pyt/                   the program
+  core.py              time tracking: entries, projects, employers, breaks, report, search
+  health.py            movement breaks and work anchors: day plans and how they run
+  storage.py           reading and writing the JSON files, backups
+  server.py            local web server and interface to the web page, announces changes at once
+  window.py            the program window, the pop-up and the reminder
+  taskbar.py           lamp in the Windows taskbar while the time is running
+  look.py              colors and shapes of these windows, matching the web interface
+  paint.py             draws round areas, keys and bases as images
+  hotkey.py            keyboard shortcuts for pedal and keyboard (Windows)
+  i18n.py              texts and choice of language (computer's language or setting)
+  csvexport.py         CSV file for Excel
+  selfcheck.py         self-check of the packed program
+  app.py               puts everything together
+web/                   the web interface
   index.html
   css/pyt.css
-  js/                  Ansichten und Bausteine
-  lang/de.json         alle Texte; eine Übersetzung ist eine weitere Datei
-  fonts/               Schriften (PYT Display, eine Fassung der Lilita One, und Figtree) mit Lizenztexten
-  img/                 Logo, Uhrfigur und Pausensymbole
-packaging/windows/     Bauskript und Installer für Windows
-.github/workflows/      Bauauftrag für GitHub (Windows)
-docs/                  Logo und Bildschirmfotos für diese Anleitung
-tests/                 automatische Tests
+  js/                  views and building blocks
+  lang/de.json         all texts in German
+  lang/en.json         the same texts in English; another language is one more file
+  fonts/               fonts (PYT Display, a version of Lilita One, and Figtree) with license texts
+  img/                 logo, clock character and break symbols
+packaging/windows/     build script and installer for Windows
+.github/               build job for GitHub (Windows), templates for reports, sponsor button
+docs/                  logo and screenshots for this guide (German ones in docs, English ones in docs/en)
+tests/                 automated tests
 ```
 
-## Logo und Gestaltung
+## Logo and design
 
-Das Logo ist eine Uhrfigur: ein Wecker mit Gesicht, Armen und Beinen, den ein roter Boxhandschuh trifft – *Punch Your Time*. Die Figur ist für PYT gezeichnet. Sie steht in der Kopfzeile, unter «Über PYT», in der Taskleiste und im Installer. Im Browser-Tab und in kleinen Symbolen steht eine vereinfachte Fassung, die auch bei 16 Pixeln erkennbar bleibt. Ist ein Tagessoll erreicht, tanzt die Figur; in der Erinnerung an eine Bewegungspause zeigt sie mit Zylinder auf dich, frei nach dem Werbeplakat «I Want You» von 1917.
+The logo is a clock character: an alarm clock with a face, arms and legs that is being hit by a red boxing glove – *Punch Your Time*. The character was drawn for PYT. It appears in the header, under “About PYT”, in the taskbar and in the installer. The browser tab and small icons show a simplified version that stays recognizable at 16 pixels. When a daily target is reached, the character dances; in the reminder to take a movement break it points at you in a top hat, loosely after the 1917 poster “I Want You”.
 
-| Datei | Verwendung |
+| File | Use |
 |---|---|
-| `web/img/logo-mark.svg` | das Logo |
-| `web/img/favicon.svg` | die vereinfachte Fassung für den Browser-Tab |
-| `web/img/favicon-running.svg` | dieselbe mit grünem Handschuh: Die Zeit läuft |
-| `web/img/pyt-running.ico`, `web/img/icon-running-64.png` | das Fenstersymbol mit grünem Handschuh, solange die Zeit läuft |
-| `web/img/taskbar-running.ico` | das grüne Lämpchen für die Taskleiste |
-| `web/img/pyt.ico` | das Symbol für Windows (kleine Grössen vereinfacht, grosse mit allen Einzelheiten) |
-| `web/img/mascot-dance.svg` | die tanzende Figur der Meldung «Tagessoll erreicht» |
-| `web/img/mascot-point.svg` | die zeigende Figur der Erinnerungen |
-| `web/img/pause-*.svg` | die sechs Pausensymbole |
-| `docs/logo.svg`, `docs/logo.png` | das Logo mit Schriftzug |
+| `web/img/logo-mark.svg` | the logo |
+| `web/img/favicon.svg` | the simplified version for the browser tab |
+| `web/img/favicon-running.svg` | the same with a green glove: the time is running |
+| `web/img/pyt-running.ico`, `web/img/icon-running-64.png` | the window icon with the green glove while the time is running |
+| `web/img/taskbar-running.ico` | the green lamp for the taskbar |
+| `web/img/pyt.ico` | the icon for Windows (small sizes simplified, large ones with every detail) |
+| `web/img/mascot-dance.svg` | the dancing character of the notice “Daily target reached” |
+| `web/img/mascot-point.svg` | the pointing character of the reminders |
+| `web/img/pause-*.svg` | the six break symbols |
+| `docs/logo.svg`, `docs/logo.png` | the logo with lettering |
 
-Die Gestaltung lehnt sich an Comics und Plakate von früher an: cremefarbenes Papier mit Rasterpunkten, dunkelblaue Konturen, harte Schlagschatten und die Farben Orange, Rot, Türkis und Senfgelb. Orange heisst «die Uhr läuft»: Wer einstempelt, färbt das Feld mit dem Zählwerk orange und lässt Strahlen aufgehen, in der Weboberfläche wie im Programmfenster. Wichtige Knöpfe sind Tasten mit dunklem Rand und einem Sockel; beim Drücken senken sie sich, und die Stempeltaste bleibt eingerastet, solange die Zeit läuft. Zahlen und Überschriften stehen in «PYT Display», einer Fassung der Schrift Lilita One, der übrige Text in Figtree. Im Programmfenster steht der kleine Text in der Schrift von Windows. Seite und Fenster folgen der hellen oder dunklen Darstellung des Betriebssystems.
+The design borrows from comics and posters of the past: cream paper with halftone dots, dark blue outlines, hard drop shadows and the colors orange, red, turquoise and mustard yellow. Orange means “the clock is running”: punching in turns the panel with the counter orange and makes rays rise, in the web interface and in the program window alike. Important buttons are keys with a dark border and a base; they sink when pressed, and the punch key stays latched while the time is running. Numbers and headings are set in “PYT Display”, a version of the font Lilita One, the remaining text in Figtree. In the program window the small text uses the Windows font. Page and window follow the light or dark appearance of the operating system.
 
-![Die Stempeluhr in dunkler Darstellung](docs/stempeluhr-dunkel.png)
+![The punch clock in dark appearance](docs/en/punch-clock-dark.png)
 
 ## Tests
 
-`Tests-ausfuehren.bat` doppelklicken, oder im Ordner `PYT`:
+Double-click `Tests-ausfuehren.bat`, or in the folder `PYT`:
 
 ```
 py -m unittest discover -s tests -t .
 ```
 
-Am Ende muss `OK` stehen. Einige Tests öffnen für einen Augenblick echte Fenster. Ohne Bildschirm werden sie übersprungen.
+The last line has to say `OK`. Some tests open real windows for a moment. Without a screen they are skipped.
 
-## Stand und nächste Schritte
+## Status and next steps
 
-Entwickelt und geprüft wurde 1.0.0b1 unter Linux mit Python 3.11 bis 3.13 und Chrome. Unter Windows ist dieser Stand noch nicht gelaufen. Das gilt für alles, was es nur dort gibt: Tastenkürzel, Ton, Startdateien, die runden Ecken der eingeblendeten Fenster, die eigenen Schriften im Programmfenster und den Bau der `PYT.exe`. Der Installer wurde unter Linux mit einem Platzhalter anstelle der echten `PYT.exe` geprüft. Die Datei `TESTANLEITUNG.md` führt durch die Prüfung unter Windows.
+PYT is a beta. It is developed on Linux with Python 3.11 to 3.13 and Chrome. With every change GitHub checks the state on a Windows machine: tests with Python 3.11, 3.12 and 3.13, build of `PYT.exe` and the setup file, silent setup, check and removal. What can only be checked by hand (pedal, sound, the look of window and taskbar, the installer with the mouse) is described in `TESTANLEITUNG.md` (test guide, in German); Beta 1 passed this check on Windows. On Linux PYT runs without pedal and keyboard shortcuts; macOS is untested.
 
-Geplant:
+The English version is new. If you stumble over an awkward sentence, please report it as an [issue](https://github.com/AdiRegez/PYT/issues).
 
-- Fokusblöcke, in denen Erinnerungen zurückgehalten werden
-- Erkennen von Leerlauf und Bildschirmsperre
-- das Pedal als Gerät erkennen, nicht nur an seiner Taste
-- weitere Sprachen
+Planned:
 
-## Lizenz
+- focus blocks during which reminders are held back
+- detecting idle time and a locked screen
+- recognizing the pedal as a device, not just by its key
+- more languages
 
-PYT ist freie Software unter der MIT-Lizenz. © 2026 Adrian Regez. Du darfst PYT nutzen, weitergeben und verändern; der Lizenztext steht in der Datei `LICENSE`.
+## Taking part and supporting
 
-Logo, Uhrfigur, Pausensymbole, Bildschirmfotos und Texte sind für PYT gemacht und stehen wie das Programm unter der MIT-Lizenz.
+PYT is a spare-time project. Bugs and wishes go to the [Issues](https://github.com/AdiRegez/PYT/issues) page; answers come when there is time, and without guarantee. How to report a bug so that it can be found, and how another language is added, is described in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems in confidence, see [SECURITY.md](SECURITY.md).
 
-**Schriften.** Beide stehen unter der SIL Open Font License 1.1; die Lizenztexte liegen im Ordner `web/fonts`.
+If PYT saves you work, you can support its development through [GitHub Sponsors](https://github.com/sponsors/AdiRegez).
 
-| Datei | Schrift | Urheber |
+## How PYT was made
+
+The code of PYT was written in conversation with an AI assistant (Claude by Anthropic). Adrian Regez sets the requirements, makes the decisions and checks the versions on Windows by hand. Automated tests that anyone can run guard the program's promises (no connection to the internet, data only on your own computer).
+
+## License
+
+PYT is free software under the MIT license. © 2026 Adrian Regez. You may use, share and modify PYT; the license text is in the file `LICENSE`.
+
+Logo, clock character, break symbols, screenshots and texts were made for PYT and are under the MIT license like the program.
+
+**Fonts.** Both are under the SIL Open Font License 1.1; the license texts are in the folder `web/fonts`.
+
+| File | Font | Author |
 |---|---|---|
-| `web/fonts/figtree-latin-variable.woff2` | Figtree, auf lateinische Zeichen gekürzt | © 2022 The Figtree Project Authors (`Figtree-OFL.txt`) |
-| `web/fonts/pyt-display.woff2`, `web/fonts/pyt-display.ttf`, `web/fonts/pyt-counter.ttf` | «PYT Display» und «PYT Counter»: auf lateinische Zeichen gekürzte, für PYT umgewandelte Fassungen der Lilita One; bei «PYT Counter» sind alle Ziffern gleich breit | © 2011 Juan Montoreano (`Lilita-OFL.txt`) |
+| `web/fonts/figtree-latin-variable.woff2` | Figtree, reduced to Latin characters | © 2022 The Figtree Project Authors (`Figtree-OFL.txt`) |
+| `web/fonts/pyt-display.woff2`, `web/fonts/pyt-display.ttf`, `web/fonts/pyt-counter.ttf` | “PYT Display” and “PYT Counter”: versions of Lilita One reduced to Latin characters and converted for PYT; in “PYT Counter” all digits have the same width | © 2011 Juan Montoreano (`Lilita-OFL.txt`) |
 
-Der Name «Lilita One» ist nach der Lizenz geschützt («Reserved Font Name») und darf für veränderte Fassungen nicht verwendet werden. Darum heissen die Dateien in PYT anders. Urheber und Lizenz stehen auch in den Schriftdateien selbst.
+Under the license the name “Lilita One” is reserved (“Reserved Font Name”) and may not be used for modified versions. That is why the files have a different name in PYT. Author and license are also stated in the font files themselves.
 
-**Windows-Fassung.** Sie enthält zusätzlich Python mit seinen Bibliotheken (unter anderem OpenSSL, libffi, zlib, bzip2, expat, SQLite), Tcl/Tk, die Laufzeit von Microsoft Visual C++ und den Startcode von PyInstaller; der Installer ist mit NSIS gebaut. Eine Übersicht steht in `LIZENZEN-DRITTER.txt` im Programmordner, die vollständigen Lizenztexte im Ordner `lizenzen` daneben. Das Bauskript legt sie von selbst dazu. Bringt Python den Lizenztext von Tcl nicht mit, nimmt es `packaging/windows/tcl-license.terms`, eine unveränderte Abschrift aus dem Tcl-Projekt (Fassung 8.6.15).
-
-## Vor einer Veröffentlichung zu klären
-
-- **Entstehung.** Ein Hinweis, dass der Code mit einem KI-Assistenten entstanden ist und wer ihn geprüft hat.
-- **Der Abschnitt «Stand und nächste Schritte»** gehört nach dem Test unter Windows angepasst.
-- **Dieser Abschnitt** gehört vor der Veröffentlichung gestrichen.
+**Windows edition.** It additionally contains Python with its libraries (among others OpenSSL, libffi, zlib, bzip2, expat, SQLite), Tcl/Tk, the Microsoft Visual C++ runtime and the bootloader of PyInstaller; the installer is built with NSIS. An overview is in `LIZENZEN-DRITTER.txt` (third-party licenses, German and English) in the program folder, the full license texts in the folder `lizenzen` next to it. The build script adds them by itself. If Python does not include the license text of Tcl, the script takes `packaging/windows/tcl-license.terms`, an unchanged copy from the Tcl project (version 8.6.15).

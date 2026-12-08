@@ -134,6 +134,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotRegex(installer, r"\$\{[A-Z_]+\}/")
         self.assertIn('File /r "${PAYLOAD}\\*.*"', installer)
 
+    def test_portable_archive_has_the_same_name_everywhere(self):
+        # «portable» versteht man auf Deutsch und auf Englisch. Bauskript und Bauauftrag müssen denselben Namen meinen.
+        script = (ROOT / "packaging" / "windows" / "build.py").read_text(encoding="utf-8")
+        self.assertIn('f"PYT-{number}-windows-portable.zip"', script)
+        self.assertEqual(self.text.count("windows-portable.zip"), 2, "einmal für Artifacts, einmal für Releases")
+        for path in (ROOT / ".github" / "workflows" / "windows.yml", ROOT / "Setup-bauen.bat",
+                     ROOT / "packaging" / "windows" / "release-notes.md"):
+            self.assertNotIn("tragbar.zip", path.read_text(encoding="utf-8"), path.name)
+
     def test_no_tabs(self):
         # YAML erlaubt keine Tabulatoren zum Einrücken.
         self.assertNotIn("\t", self.text)
@@ -142,6 +151,77 @@ class WorkflowTests(unittest.TestCase):
         attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
         for pattern in ("*.bat", "*.ps1"):
             self.assertRegex(attributes, re.escape(pattern) + r"\s+text eol=crlf")
+
+
+class InstallerLanguageTests(unittest.TestCase):
+    """Der Installer spricht Deutsch und Englisch, und kein Text fehlt in einer der Sprachen."""
+
+    def setUp(self):
+        # Unter Windows legt Git die Datei mit Zeilenenden CR+LF ab (.gitattributes); hier zählt nur der Text.
+        self.script = (ROOT / "packaging" / "windows" / "installer.nsi").read_bytes()[3:].decode("utf-8").replace("\r\n", "\n")
+        # Fortsetzungszeilen (… \) zusammenziehen, dann steht jeder Text in einer Zeile.
+        self.joined = re.sub(r"\\\n\s*", "", self.script)
+
+    def texts(self) -> dict:
+        found = {}
+        for name, english, german in re.findall(r'^!insertmacro Text (TEXT_[A-Z_]+) "(.*?)" "(.*?)"$', self.joined, flags=re.M):
+            self.assertNotIn(name, found, f"{name} ist doppelt")
+            found[name] = (english, german)
+        return found
+
+    def test_english_comes_first_and_german_follows(self):
+        languages = re.findall(r'^!insertmacro MUI_LANGUAGE "(\w+)"', self.script, flags=re.M)
+        # Die erste Sprache gilt für alle, deren Windows keine der beiden spricht.
+        self.assertEqual(languages, ["English", "German"])
+
+    def test_every_text_exists_in_both_languages(self):
+        texts = self.texts()
+        self.assertGreater(len(texts), 20)
+        for name, (english, german) in texts.items():
+            self.assertTrue(english.strip() and german.strip(), name)
+            self.assertNotEqual(english, german, name)
+            self.assertNotRegex(english, "[äöüÄÖÜß«»]", f"{name}: der englische Text enthält deutsche Zeichen")
+            self.assertNotIn("ß", german, name)
+            # Gleich viele Absätze in beiden Sprachen.
+            self.assertEqual(english.count("$\\r$\\n"), german.count("$\\r$\\n"), name)
+
+    def test_pages_use_only_texts_that_exist_and_all_of_them(self):
+        defined = set(self.texts())
+        used = set(re.findall(r"\$\((TEXT_[A-Z_]+)\)", self.script))
+        self.assertEqual(sorted(used - defined), [], "diese Texte fehlen")
+        self.assertEqual(sorted(defined - used), [], "diese Texte benutzt keine Seite")
+
+    def test_no_page_text_is_left_in_one_language_only(self):
+        # Seitentexte und Namen der Bestandteile stehen als $(TEXT_…) da, nie fest in einer Sprache.
+        for line in self.script.splitlines():
+            if re.match(r"\s*!define MUI_[A-Z_]*(TEXT|TITLE)[A-Z_]* ", line):
+                self.assertRegex(line, r'"\$\(TEXT_[A-Z_]+\)"$', line)
+            if re.match(r"\s*Section (/o )?\"[^-]", line) and "Uninstall" not in line:
+                self.assertRegex(line, r'Section (/o )?"\$\(TEXT_SECTION_[A-Z]+\)" Sec', line)
+
+    def test_uninstall_page_uses_the_names_that_work(self):
+        # MUI2 kennt für beide Seiten nur MUI_INSTFILESPAGE_…; mit «UN» davor erscheint stillschweigend der Standardtext.
+        self.assertNotIn("MUI_UNINSTFILESPAGE_", self.script.replace("; Auch beim Entfernen", ""))
+        self.assertEqual(self.script.count("!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT"), 2)
+
+    def test_confirm_text_fits_the_two_lines_the_page_shows(self):
+        english, german = self.texts()["TEXT_REMOVE_TOP"]
+        for text in (english, german):
+            self.assertNotIn("$\\r$\\n", text)
+            self.assertLessEqual(len(text), 150, text)
+
+    def test_language_can_be_given_on_the_command_line(self):
+        self.assertIn('${GetOptions} $R0 "/LANGUAGE=" $R1', self.script)
+        self.assertIn("StrCpy $LANGUAGE ${LANG_GERMAN}", self.script)
+        self.assertIn("StrCpy $LANGUAGE ${LANG_ENGLISH}", self.script)
+
+    def test_third_party_notice_is_in_both_languages(self):
+        self.assertIn("PYT enthält in dieser Windows-Fassung Software Dritter", build.THIRD_PARTY)
+        self.assertIn("This Windows edition of PYT contains third-party software", build.THIRD_PARTY)
+        # Beide Hälften nennen dieselben Lizenzdateien.
+        german, english = build.THIRD_PARTY.split("English\n", 1)
+        files = r"lizenzen\\[A-Za-z-]+\.(?:txt|terms)"
+        self.assertEqual(sorted(set(re.findall(files, german))), sorted(set(re.findall(files, english))))
 
 
 if __name__ == "__main__":

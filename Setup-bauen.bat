@@ -2,7 +2,7 @@
 rem PYT - Punch Your Time
 rem Baut aus diesem Ordner die Windows-Fassung von PYT:
 rem   dist\PYT-Setup-<Version>.exe            (Installer)
-rem   dist\PYT-<Version>-windows-tragbar.zip  (entpacken und starten)
+rem   dist\PYT-<Version>-windows-portable.zip  (entpacken und starten)
 rem
 rem Braucht Python 3.11 oder neuer (python.org oder Microsoft Store) und beim
 rem ersten Mal eine Internetverbindung, um das Werkzeug PyInstaller zu laden.
@@ -95,7 +95,7 @@ goto ende
 
 :gebaut
 echo  Alles gebaut. Die Dateien liegen im Ordner "dist":
-dir /b dist\PYT-Setup-*.exe dist\PYT-*-windows-tragbar.zip 2>nul
+dir /b dist\PYT-Setup-*.exe dist\PYT-*-windows-portable.zip 2>nul
 start "" explorer "%~dp0dist"
 goto ende
 

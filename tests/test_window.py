@@ -73,8 +73,9 @@ class WindowTests(unittest.TestCase):
         os.environ["PYT_THEME"] = "hell"  # unabhängig davon, wie Windows gerade eingestellt ist
 
     def open(self, **options):
+        self.i18n = I18n(WEB / "lang", options.pop("language", "de"))
         window = window_module.StatusWindow(
-            self.tracker, I18n(WEB / "lang"), "http://127.0.0.1:16252/",
+            self.tracker, self.i18n, "http://127.0.0.1:16252/",
             open_browser=lambda: self.opened.append(True), get_config=dict,
             icon_dir=WEB / "img", health=self.health, **options,
         )
@@ -334,6 +335,75 @@ class WindowTests(unittest.TestCase):
         window.post("reminder_cleared", "r1")
         window._drain_events()
         self.assertIsNone(window._reminder)
+
+    # -------------------------------------------------------------- Sprache
+
+    def small_keys(self, window) -> list:
+        return [self.labels(key)[0] for _canvas, key in window._focusable[1:]]
+
+    def frames(self, window) -> list:
+        return [child for child in window.root.winfo_children() if child.winfo_class() == "Frame"]
+
+    def test_window_is_relabelled_in_english_while_the_time_runs(self):
+        window = self.open()
+        window._badge = FakeBadge()
+        window._punch.command()
+        self.assertEqual(self.small_keys(window), ["Im Browser öffnen", "Beenden"])
+        window.root.update_idletasks()
+        width = window.root.winfo_reqwidth()
+
+        self.i18n.set_language("en")
+        window.post("language")
+        self.assertFalse(window._drain_events())
+
+        self.assertEqual(self.labels(window._punch), ["Punch out"])
+        self.assertRegex(self.text(window, window._state), r"^Running on “General” since \d\d:\d\d\.$")
+        self.assertEqual(self.text(window, window._today_label), "Today")
+        self.assertEqual(self.small_keys(window), ["Open in browser", "Quit"])
+        self.assertEqual(len(window._focusable), 3, "die alten Tasten sind abgemeldet")
+        self.assertEqual(len(self.frames(window)), 1, "der alte Inhalt ist weg")
+        self.assertEqual(window._badge.description, "PYT: punched in, the time is running")
+        window.root.update_idletasks()
+        self.assertEqual(window.root.winfo_reqwidth(), width, "das Fenster behält seine Breite")
+        self.assertIsNotNone(self.tracker.status()["running"], "der Wechsel der Sprache stempelt nicht aus")
+        window._punch.command()
+        self.assertEqual(self.labels(window._punch), ["Punch in", "on “General”"])
+
+        self.i18n.set_language("de")
+        window.relabel()
+        self.assertEqual(self.labels(window._punch), ["Einstempeln", "auf «Allgemein»"])
+        self.assertEqual(self.small_keys(window), ["Im Browser öffnen", "Beenden"])
+
+    def test_plain_window_is_relabelled_too(self):
+        window = self.open(plain=True)
+        self.i18n.set_language("en")
+        window.relabel()
+        self.assertEqual(window._plain_punch.cget("text"), "Punch in")
+        self.assertIn("Punched out.", window._plain_state.cget("text"))
+        self.assertEqual(len(self.frames(window)), 1)
+
+    def test_failed_relabelling_keeps_the_window_usable(self):
+        window = self.open()
+        self.i18n.set_language("en")
+        with mock.patch.object(window, "_build", side_effect=RuntimeError("kaputt")), \
+                self.assertLogs("pyt.window", level="ERROR"):
+            window.relabel()
+        self.assertEqual(len(self.frames(window)), 1)
+        self.assertEqual(len(window._focusable), 3)
+        window._punch.command()
+        self.assertIsNotNone(self.tracker.status()["running"])
+
+    def test_english_window_and_feedback_words(self):
+        window = self.open(language="en")
+        self.assertEqual(self.text(window, window._state), "Punched out.")
+        self.assertEqual(self.labels(window._punch), ["Punch in", "on “General”"])
+        started = window.feedback_text("started", {"project": None, "at": "2026-11-27T08:02:00+01:00"})
+        self.assertEqual(started[0], "Punched in")
+        self.assertRegex(started[1], r"^“General” since \d\d:\d\d$")
+        self.assertEqual(window.feedback_text("started", {"project": None, "switched": True, "at": ""})[0], "Switched")
+        self.assertEqual(
+            window.feedback_text("stopped", {"saved": True, "seconds": 4380}), ("Punched out", "1 h 13 min recorded", False),
+        )
 
     def test_quit_request_closes_the_window(self):
         window = self.open()
