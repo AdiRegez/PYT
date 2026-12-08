@@ -1,0 +1,21 @@
+name: Wunsch oder Idee / Wish or idea
+description: Etwas fehlt oder könnte besser sein. / Something is missing or could be better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schreib auf Deutsch oder Englisch. PYT bleibt bewusst klein und ohne Internet-Funktion; nicht jeder Wunsch passt dazu.
+
+        Write in English or German. PYT stays small on purpose and has no internet features; not every wish fits.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was möchtest du tun können? / What would you like to be able to do?
+      description: Beschreib die Situation, nicht nur die Lösung. / Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Wie behilfst du dir heute? (optional) / How do you manage today? (optional)
