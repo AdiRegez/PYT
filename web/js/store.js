@@ -1,7 +1,10 @@
 // Gemeinsamer Zustand der Oberfläche.
 //
-// Alle zwei Sekunden fragt die Seite das Programm nach dem Stand. So merkt sie
-// auch, wenn mit dem Pedal oder im Programmfenster gestempelt wurde.
+// Das Programm meldet jede Änderung sofort über eine offene Verbindung (/api/events), auch wenn
+// mit dem Pedal oder im Programmfenster gestempelt wurde. So wechseln Favicon und Titel auch in
+// einem Tab, der gerade im Hintergrund liegt: Zeitgeber bremst der Browser dort auf etwa einmal
+// pro Minute, eintreffende Meldungen nicht. Zur Sicherheit fragt die Seite zusätzlich alle paar
+// Sekunden nach dem Stand.
 
 import { api } from './api.js';
 import { t } from './i18n.js';
@@ -123,9 +126,56 @@ function schedulePoll() {
   }, delay);
 }
 
+// ----------------------------------------------------------------------
+// Sofortmeldungen
+// ----------------------------------------------------------------------
+
+// Browser erlauben nur wenige gleichzeitige Verbindungen zu einer Adresse. Darum hält nur ein Tab
+// die offene Verbindung (wer die Sperre «pyt-events» hat) und gibt jede Meldung über einen
+// Rundfunkkanal an die übrigen Tabs weiter. Schliesst dieser Tab, übernimmt ein anderer.
+const EVENTS_RETRY_MS = 10000;
+let changeChannel = null;
+
+/** Hält die offene Verbindung, solange dieser Tab lebt. Das Versprechen erfüllt sich erst beim Aufgeben. */
+function holdConnection() {
+  return new Promise((release) => {
+    const source = new EventSource('/api/events');
+    source.addEventListener('changed', () => {
+      refreshStatus();
+      if (changeChannel) changeChannel.postMessage('changed');
+    });
+    source.addEventListener('error', () => {
+      // Läuft PYT gerade nicht, verbindet sich der Browser von selbst neu. Erst wenn er aufgibt
+      // (zum Beispiel weil zu viele Tabs offen sind), die Sperre freigeben und später neu versuchen.
+      if (source.readyState === EventSource.CLOSED) {
+        release();
+        setTimeout(requestConnection, EVENTS_RETRY_MS);
+      }
+    });
+  });
+}
+
+function requestConnection() {
+  if (navigator.locks && typeof navigator.locks.request === 'function') {
+    navigator.locks.request('pyt-events', holdConnection).catch((error) => console.error(error));
+  } else {
+    holdConnection();
+  }
+}
+
+function listenForChanges() {
+  if (typeof EventSource !== 'function') return; // dann bleibt es beim regelmässigen Nachfragen
+  if (typeof BroadcastChannel === 'function') {
+    changeChannel = new BroadcastChannel('pyt-events');
+    changeChannel.addEventListener('message', () => refreshStatus());
+  }
+  requestConnection();
+}
+
 export async function startPolling() {
   await refreshStatus();
   schedulePoll();
+  listenForChanges();
   setInterval(() => emit('tick'), 250);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshStatus();

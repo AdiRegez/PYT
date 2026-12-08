@@ -28,12 +28,14 @@ import logging
 import os
 import queue
 import sys
+import time
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import messagebox
 
 from . import APP_TITLE, look
 from .health import SNOOZE_MINUTES
+from .taskbar import TaskbarBadge, window_handle
 from .timeutil import format_hm, parse_iso
 
 log = logging.getLogger("pyt.window")
@@ -56,6 +58,8 @@ STRONG_BY_ITSELF = (DISPLAY_FONT, COUNTER_FONT, "Segoe UI Semibold", "Segoe UI B
 CAP_HEIGHT = 0.70  # Höhe der Grossbuchstaben und Ziffern in den eigenen Schriften, als Anteil der Schriftgrösse
 TEXT_CAP_HEIGHT = 0.7  # dasselbe für die Textschrift
 ICON_SIZES = (32, 48, 64, 96, 128, 256)
+BADGE_REFRESH_S = 30  # ein gesetztes Lämpchen so oft erneuern (nach einem Neustart des Explorers wäre es weg)
+BADGE_RETRY_S = (1, 30)  # nach einem Fehlschlag: zuerst rasch wieder versuchen, nach fünf Fehlschlägen selten
 
 
 def _clock_text(seconds: float) -> str:
@@ -210,6 +214,15 @@ class StatusWindow:
         self._focusable = []  # (Zeichenfläche, Taste) für Tab, Leertaste und Eingabetaste
         self._marks = {}
         self._jobs = {}  # was das Fenster sich für später vorgenommen hat
+        self._icon = None  # Fenstersymbol (nur ausserhalb von Windows als Bild geladen)
+        self._running_icon = None  # dasselbe mit grünem Handschuh
+        self._icon_on = False  # zeigt das Fenstersymbol gerade «eingestempelt»?
+        self._badge = TaskbarBadge(icon_dir / "taskbar-running.ico" if icon_dir else None,
+                                   i18n.t("window.taskbar_running"))
+        self._badge_on = False  # liegt das Lämpchen in der Taskleiste?
+        self._badge_time = 0.0
+        self._badge_retry_at = 0.0
+        self._badge_failures = 0
 
         _prepare_windows()
         if icon_dir is not None and not plain:
@@ -548,6 +561,7 @@ class StatusWindow:
         """Das Fenster wird geschlossen: Nichts soll danach noch von selbst loslaufen."""
         if event.widget is not self.root:
             return
+        self._badge.close()
         jobs, self._jobs = self._jobs, {}
         if self._toast_job is not None:
             jobs["toast"] = self._toast_job
@@ -620,6 +634,47 @@ class StatusWindow:
             self._show_plain(view)
         else:
             self._show(view)
+        self._show_running(view["on"])
+
+    def _show_running(self, on: bool) -> None:
+        """Fenstersymbol und Taskleiste zeigen, ob die Zeit läuft, so wie das Favicon im Browser.
+
+        Das Fenstersymbol bekommt einen grünen Handschuh (Titelleiste, Alt+Tab und, wo Windows es übernimmt,
+        die Taskleiste). Zusätzlich legt Windows ein grünes Lämpchen auf die Schaltfläche in der Taskleiste;
+        das klappt auch dort, wo Windows ein geändertes Fenstersymbol nicht übernimmt.
+        """
+        if on != self._icon_on:
+            self._icon_on = on
+            self._apply_icon(on)
+        if not self._badge.supported:
+            return
+        now = time.monotonic()
+        due = on != self._badge_on or (on and now - self._badge_time >= BADGE_REFRESH_S)
+        if not due or now < self._badge_retry_at:
+            return
+        if self._badge.show(window_handle(self.root), on):
+            self._badge_on, self._badge_time, self._badge_failures = on, now, 0
+            self._badge_retry_at = 0.0
+        else:
+            # Kurz nach dem Start gibt es die Schaltfläche in der Taskleiste noch nicht: später nochmals.
+            self._badge_failures += 1
+            self._badge_retry_at = now + BADGE_RETRY_S[self._badge_failures >= 5]
+
+    def _apply_icon(self, on: bool) -> None:
+        if not self._icon_dir:
+            return
+        try:
+            if sys.platform == "win32":
+                # Ohne «default»: nur dieses Fenster. Einblendungen und Erinnerungen behalten das Logo.
+                self.root.iconbitmap(str(self._icon_dir / ("pyt-running.ico" if on else "pyt.ico")))
+                return
+            if on and self._running_icon is None:
+                self._running_icon = tk.PhotoImage(master=self.root, file=str(self._icon_dir / "icon-running-64.png"))
+            photo = self._running_icon if on else self._icon
+            if photo is not None:
+                self.root.iconphoto(False, photo)
+        except tk.TclError:
+            log.warning("Fenstersymbol für «%s» nicht gefunden", "eingestempelt" if on else "ausgestempelt")
 
     def _show(self, view: dict) -> None:
         """Überträgt den Stand ins gezeichnete Fenster. Angefasst wird nur, was sich geändert hat."""

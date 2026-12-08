@@ -24,6 +24,8 @@ NEEDED_FILES = (
     "index.html", "css/pyt.css", "js/app.js", "lang/de.json", "img/logo-mark.svg", "img/pyt.ico",
     "fonts/figtree-latin-variable.woff2", "fonts/pyt-display.woff2",
     "img/favicon.svg", "img/mascot-dance.svg", "img/mascot-point.svg", "img/mascot-point-64.png",
+    # Symbole für «eingestempelt»: Fenster mit grünem Handschuh, Lämpchen in der Taskleiste
+    "img/pyt-running.ico", "img/icon-running-64.png", "img/taskbar-running.ico",
 ) + tuple(f"fonts/{name}" for name in look.FONT_FILES)
 
 

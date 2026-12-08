@@ -20,6 +20,8 @@ import json
 import logging
 import os
 import re
+import select
+import socket
 import socketserver
 import subprocess
 import sys
@@ -42,6 +44,13 @@ log = logging.getLogger("pyt.server")
 HOST = "127.0.0.1"
 MAX_BODY_BYTES = 1_000_000
 PORT_ATTEMPTS = 10
+
+# Sofortmeldungen an die Weboberfläche (/api/events). Eine offene Verbindung pro Browser genügt;
+# die Seite teilt sie zwischen ihren Tabs. Die Grenze schützt nur vor einer Flut von Verbindungen.
+EVENT_STREAM_LIMIT = 16
+EVENT_CHECK_SECONDS = 0.25   # so oft schaut eine offene Verbindung nach Änderungen
+EVENT_PING_SECONDS = 15      # Lebenszeichen, damit eine tote Verbindung auffällt
+EVENT_RETRY_MS = 3000        # nach so langer Pause verbindet sich der Browser neu
 
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -83,6 +92,32 @@ class AppContext:
         # "shown" = Programmfenster ist offen, "off" = bewusst ohne Fenster gestartet,
         # "failed" = Fenster liess sich nicht öffnen (z. B. weil tkinter fehlt).
         self.window_state = "off"
+        # Offene Verbindungen für Sofortmeldungen; gesetzt, sobald der Server aufhört.
+        self.stopping = threading.Event()
+        self._streams = 0
+        self._streams_lock = threading.Lock()
+
+    def change_mark(self) -> dict:
+        """Ein kleiner Fingerabdruck des Stands. Ändert er sich, holt die Seite den Stand neu.
+
+        Die Zähler steigen bei jeder Änderung an Zeiten, Projekten, Pausen und Erinnerungen,
+        egal ob sie vom Pedal, aus dem Programmfenster oder aus einem anderen Tab kam.
+        """
+        return {
+            "session": self.tracker.session, "rev": self.tracker.rev,
+            "health": self.health.rev, "window": self.window_state,
+        }
+
+    def open_stream(self) -> bool:
+        with self._streams_lock:
+            if self._streams >= EVENT_STREAM_LIMIT:
+                return False
+            self._streams += 1
+            return True
+
+    def close_stream(self) -> None:
+        with self._streams_lock:
+            self._streams = max(0, self._streams - 1)
 
 
 class ApiError(Exception):
@@ -99,6 +134,10 @@ class Request:
         self.match = match
         self.query = query
         self.body = body
+
+
+class EventStream:
+    """Antwort, die offen bleibt und Änderungen meldet, sobald sie geschehen (Server-Sent Events)."""
 
 
 class Download:
@@ -155,6 +194,15 @@ def api_ping(ctx, request):
 @route("GET", "/api/status")
 def api_status(ctx, request):
     return _full_status(ctx)
+
+
+@route("GET", "/api/events")
+def api_events(ctx, request):
+    """Meldet jede Änderung sofort. So wechselt das Favicon auch in einem Tab, der gerade nicht offen ist:
+    Zeitgeber bremsen Browser in Hintergrund-Tabs stark, eintreffende Meldungen nicht."""
+    if ctx.stopping.is_set() or not ctx.open_stream():
+        raise ApiError(503, "busy")
+    return EventStream()
 
 
 @route("POST", "/api/toggle")
@@ -634,12 +682,58 @@ class _Handler(BaseHTTPRequestHandler):
             params = {"path": str(exc.path) if exc.path else "", "detail": exc.detail}
             self._json(500, _error_body(ctx, "storage_" + exc.code, params))
             return
-        if isinstance(result, Download):
+        if isinstance(result, EventStream):
+            try:
+                self._stream_events(method)
+            finally:
+                ctx.close_stream()
+        elif isinstance(result, Download):
             self._send(200, result.data, result.content_type, {
                 "Content-Disposition": f'attachment; filename="{result.filename}"',
             })
         else:
             self._json(200, result)
+
+    def _stream_events(self, method: str) -> None:
+        """Hält die Verbindung offen und schreibt «changed», sobald sich der Stand ändert."""
+        ctx = self.ctx
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if method == "HEAD":
+            return
+        shown = None
+        quiet = 0.0
+        prefix = f"retry: {EVENT_RETRY_MS}\n"
+        while not ctx.stopping.is_set() and not self._client_gone():
+            mark = ctx.change_mark()
+            if mark != shown:
+                self._write_event(f"{prefix}event: changed\ndata: {json.dumps(mark)}\n\n")
+                shown, quiet, prefix = mark, 0.0, ""
+            elif quiet >= EVENT_PING_SECONDS:
+                self._write_event(": ping\n\n")
+                quiet = 0.0
+            ctx.stopping.wait(EVENT_CHECK_SECONDS)
+            quiet += EVENT_CHECK_SECONDS
+
+    def _client_gone(self) -> bool:
+        """True, wenn der Browser die Verbindung geschlossen hat (Tab zu). Ohne diese Prüfung fiele das
+        erst beim nächsten Lebenszeichen auf, und die Verbindung belegte so lange einen Platz."""
+        try:
+            readable, _, _ = select.select([self.connection], [], [], 0)
+            if not readable:
+                return False
+            return self.connection.recv(1, socket.MSG_PEEK) == b""
+        except (OSError, ValueError):
+            return True
+
+    def _write_event(self, text: str) -> None:
+        self.wfile.write(text.encode("utf-8"))
+        self.wfile.flush()
 
     def _handle_static(self, path: str) -> None:
         if path == "/":
@@ -706,6 +800,20 @@ class PytHttpServer(ThreadingHTTPServer):
     # SO_REUSEPORT liesse zwei Programme denselben Port teilen. Hier ausdrücklich
     # ausgeschaltet, damit keine Python-Version das als Vorgabe einschalten kann.
     allow_reuse_port = False
+
+    def shutdown(self):
+        # Offene Verbindungen für Sofortmeldungen beenden; sonst wartet server_close() auf sie.
+        self._stop_streams()
+        super().shutdown()
+
+    def server_close(self):
+        self._stop_streams()
+        super().server_close()
+
+    def _stop_streams(self):
+        ctx = getattr(self.RequestHandlerClass, "ctx", None)
+        if ctx is not None:
+            ctx.stopping.set()
 
     def server_bind(self):
         # Bewusst nicht HTTPServer.server_bind: Das fragt den Rechnernamen ab
@@ -786,5 +894,6 @@ def create_server(ctx: AppContext, port: int) -> PytHttpServer:
             log.info("Port %s ist von einem anderen Programm belegt (%s)", candidate, exc)
             continue
         ctx.port = server.server_address[1]
+        ctx.stopping.clear()
         return server
     raise last_error
