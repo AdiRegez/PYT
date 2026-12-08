@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke / Security problem
+    url: https://github.com/AdiRegez/PYT/security/advisories/new
+    about: Bitte vertraulich melden, nicht als öffentliches Issue. / Please report in confidence, not as a public issue.
