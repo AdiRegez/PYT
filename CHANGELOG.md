@@ -4,6 +4,38 @@ What changed from version to version, newest first. Each entry is given in Engli
 
 Was sich von Version zu Version geändert hat, das Neueste zuerst. Jeder Eintrag steht auf Englisch und auf Deutsch.
 
+## 1.0.0 Beta 3 (`1.0.0b3`) – 2026-12-14
+
+### English
+
+**New**
+
+- PYT has a website: [punchyourtime.com](https://punchyourtime.com/en/). The footer of every page and *Settings → About PYT* link to the website, to its legal notice and to its privacy page, in the language of the interface. The links only open in your browser when you click them; PYT itself still fetches nothing. The address is written in one place only (`pyt/links.py`), and a test guards that.
+- The installer records the website with PYT's entry under “Apps”.
+- Security problems can also be reported to contact@punchyourtime.com (`SECURITY.md`).
+
+**Changed**
+
+- *Settings*: the section is now called “Keyboard shortcut and pedal”. The keyboard shortcut (`Ctrl+Alt+Shift+P`) comes first, and the pedal is marked as optional.
+- The hint below the punch button names the keyboard shortcut first and the pedal second. On the orange of the running clock it is darker and easier to read.
+- The pencil symbols for “edit” and “by hand” are redrawn.
+- README: the three ways of punching (click, keyboard shortcut, pedal) are described side by side. A pedal that cannot send F13 simply sends the keyboard shortcut `Ctrl+Alt+Shift+P`.
+
+### Deutsch
+
+**Neu**
+
+- PYT hat eine Webseite: [punchyourtime.com](https://punchyourtime.com/). Die Fusszeile jeder Seite und *Einstellungen → Über PYT* verweisen auf die Webseite, auf ihr Impressum und auf ihre Datenschutz-Seite, in der Sprache der Oberfläche. Die Verweise öffnen sich erst im Browser, wenn du sie anklickst; PYT selbst ruft weiterhin nichts ab. Die Adresse steht an einer einzigen Stelle (`pyt/links.py`); ein Test wacht darüber.
+- Der Installer hält die Webseite beim Eintrag von PYT unter «Apps» fest.
+- Sicherheitslücken lassen sich auch an contact@punchyourtime.com melden (`SECURITY.md`).
+
+**Geändert**
+
+- *Einstellungen*: Der Abschnitt heisst neu «Tastenkürzel und Pedal». Das Tastenkürzel (`Ctrl+Alt+Shift+P`) steht zuerst, das Pedal ist als freiwillig bezeichnet.
+- Der Hinweis unter der Stempeltaste nennt zuerst das Tastenkürzel, dann das Pedal. Auf dem Orange der laufenden Uhr ist er dunkler und besser lesbar.
+- Die Stift-Symbole für «Ändern» und «von Hand» sind neu gezeichnet.
+- README: Die drei Wege zu stempeln (Klick, Tastenkürzel, Pedal) stehen gleichwertig nebeneinander. Ein Pedal, das kein F13 senden kann, sendet einfach das Tastenkürzel `Ctrl+Alt+Shift+P`.
+
 ## 1.0.0 Beta 2 (`1.0.0b2`) – 2026-12-08
 
 ### English

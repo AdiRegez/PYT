@@ -6,14 +6,16 @@
 
 PYT ist eine Stempeluhr für den eigenen Computer. Du stempelst mit einem Klick, einem Tastenkürzel oder einem USB-Pedal ein und aus, wahlweise auf Projekte, und schreibst bei Bedarf dazu, was du gemacht hast. Dazu erinnert dich PYT an Bewegungspausen und an feste Aufgaben im Tag.
 
-Version 1.0.0 Beta 2 (`1.0.0b2`) spricht Deutsch und Englisch. Was sich von Version zu Version ändert, steht in [CHANGELOG.md](CHANGELOG.md).
+Version 1.0.0 Beta 3 (`1.0.0b3`) spricht Deutsch und Englisch. Was sich von Version zu Version ändert, steht in [CHANGELOG.md](CHANGELOG.md).
+
+Webseite: [punchyourtime.com](https://punchyourtime.com/)
 
 ![Die Stempeluhr im Browser](docs/stempeluhr.png)
 
 ## Was PYT kann
 
 - **Stempeln mit einem Klick.** Eine grosse Taste stempelt ein und aus. Jedes Projekt hat eine eigene Taste; ein Klick darauf stempelt um.
-- **Pedal oder Tastenkürzel** (Windows). PYT reagiert auf eine frei wählbare Taste, auch wenn ein anderes Programm im Vordergrund ist.
+- **Tastenkürzel oder Pedal** (Windows). `Ctrl+Alt+Shift+P` stempelt um, auch wenn ein anderes Programm im Vordergrund ist; das Kürzel ist frei wählbar. Ein USB-Fusspedal tut dasselbe, wenn du eines anschliessen magst.
 - **Kommentare.** Zu jedem Zeitabschnitt kannst du notieren, was du gemacht hast, sofort oder später. Du musst nicht.
 - **Suche.** Unter «Einträge» durchsuchst du alle Kommentare und Projektnamen und springst vom Treffer zum Tag.
 - **Korrigieren.** Abschnitte lassen sich nachtragen, ändern und löschen. Zeiten, die du von Hand einträgst oder änderst, sind rot gestempelt; Zeiten, die die Uhr gestempelt hat, schwarz.
@@ -27,10 +29,11 @@ Version 1.0.0 Beta 2 (`1.0.0b2`) spricht Deutsch und Englisch. Was sich von Vers
 ## Deine Daten bleiben bei dir
 
 - Alle Daten liegen als lesbare JSON-Dateien auf deinem Computer.
-- PYT enthält keine Internet-Funktion. Es sendet nichts, lädt nichts nach und sucht nicht nach Updates.
+- PYT sendet nichts, lädt nichts nach und sucht nicht nach Updates.
+- In der Fusszeile und unter «Über PYT» stehen drei Verweise auf die Webseite von PYT (Webseite, Impressum, Datenschutz). Erst ein Klick öffnet sie im Browser; PYT selbst ruft sie nie ab.
 - Die Weboberfläche kommt von einem kleinen Server, der nur auf diesem Computer erreichbar ist (Adresse `127.0.0.1`). Andere Geräte im Netz sehen ihn nicht.
 - Schriften, Bilder und Logo liegen im Programmordner. Die Seite lädt nichts aus dem Internet.
-- Automatische Tests wachen über diese Zusagen (`tests/test_web.py`).
+- Automatische Tests wachen über diese Zusagen (`tests/test_web.py`, `tests/test_links.py`).
 
 ## Installieren
 
@@ -40,19 +43,19 @@ Es gibt zwei Wege. Beide benutzen denselben Datenordner; du kannst jederzeit wec
 
 Die Dateien liegen auf der Seite [Releases](https://github.com/AdiRegez/PYT/releases).
 
-`PYT-Setup-1.0.0b2.exe` richtet PYT für dein Benutzerkonto ein. Administratorrechte braucht es nicht. Der Installer legt einen Eintrag im Startmenü an, auf Wunsch eine Verknüpfung auf dem Desktop und einen Autostart bei der Anmeldung. Er spricht Deutsch und Englisch und richtet sich nach der Anzeigesprache von Windows. Unter *Einstellungen → Apps* lässt sich PYT wieder entfernen; deine Zeiten bleiben dabei erhalten.
+`PYT-Setup-1.0.0b3.exe` richtet PYT für dein Benutzerkonto ein. Administratorrechte braucht es nicht. Der Installer legt einen Eintrag im Startmenü an, auf Wunsch eine Verknüpfung auf dem Desktop und einen Autostart bei der Anmeldung. Er spricht Deutsch und Englisch und richtet sich nach der Anzeigesprache von Windows. Unter *Einstellungen → Apps* lässt sich PYT wieder entfernen; deine Zeiten bleiben dabei erhalten.
 
-Daneben gibt es `PYT-1.0.0b2-windows-portable.zip`: entpacken und `PYT.exe` starten, zum Beispiel von einem USB-Stick. Diese tragbare Fassung speichert die Zeiten im Ordner `data` neben `PYT.exe`.
+Daneben gibt es `PYT-1.0.0b3-windows-portable.zip`: entpacken und `PYT.exe` starten, zum Beispiel von einem USB-Stick. Diese tragbare Fassung speichert die Zeiten im Ordner `data` neben `PYT.exe`.
 
 Beide Dateien kannst du aus dem Quelltext auch selbst bauen, siehe [Windows-Fassung bauen](#windows-fassung-bauen).
 
-Die Setup-Datei ist nicht signiert. Windows zeigt deshalb beim ersten Start «Der Computer wurde durch Windows geschützt». Mit *Weitere Informationen* → *Trotzdem ausführen* geht es weiter.
+Die Setup-Datei ist nicht signiert. Windows zeigt deshalb beim ersten Start «Der Computer wurde durch Windows geschützt». Mit *Weitere Informationen* → *Trotzdem ausführen* geht es weiter. Aus demselben Grund kann sich ein Virenschutz-Programm melden.
 
 ### Aus dem Quelltext (mit Python)
 
 Voraussetzungen:
 
-- Windows 10 oder 11. Unter Linux läuft PYT ebenfalls, dort ohne Pedal und Tastenkürzel. macOS ist ungeprüft.
+- Windows 10 oder 11. Unter Linux läuft PYT ebenfalls, dort ohne Tastenkürzel und Pedal. macOS ist ungeprüft.
 - Python 3.11 oder neuer, von [python.org](https://www.python.org/downloads/) oder aus dem Microsoft Store. Zusätzliche Pakete braucht es nicht.
 - Ein aktueller Browser (Edge, Chrome oder Firefox).
 
@@ -67,7 +70,7 @@ Unter Linux startest du mit `python3 PYT.pyw`. Startet PYT nicht, zeigt `PYT-Dia
 
 ![Das Programmfenster: ausgestempelt und während die Zeit läuft](docs/programmfenster.png)
 
-Nach dem Start erscheint ein kleines Programmfenster, und der Browser öffnet die Stempeluhr. Solange das Programmfenster offen ist, funktionieren die Seite im Browser, das Pedal und die Erinnerungen. Den Browser darfst du schliessen; die Zeit läuft weiter.
+Nach dem Start erscheint ein kleines Programmfenster, und der Browser öffnet die Stempeluhr. Solange das Programmfenster offen ist, funktionieren die Seite im Browser, das Tastenkürzel, das Pedal und die Erinnerungen. Den Browser darfst du schliessen; die Zeit läuft weiter.
 
 Im Programmfenster stempelst du mit der grossen Taste, auch mit der Leertaste oder der Eingabetaste. Läuft die Zeit, ist das Feld orange und die Taste eingerastet. Du beendest PYT mit «Beenden». Läuft dabei noch die Zeit, wird ausgestempelt.
 
@@ -93,18 +96,20 @@ Das schlichte Fenster erscheint auch von selbst, falls sich das gezeichnete auf 
 
 Soll PYT bei jeder Anmeldung starten, kreuz das im Installer an. Ohne Installer legst du eine Verknüpfung zu `PYT-starten.bat` in den Autostart-Ordner; du öffnest ihn mit `Win+R` und der Eingabe `shell:startup`.
 
-## Pedal einrichten
+## Tastenkürzel und Pedal
 
-Das Pedal meldet sich am Computer als Tastatur und sendet eine einzige Taste.
+Stempeln kannst du auf drei Arten: mit einem Klick im Browser oder im Programmfenster, mit einem Tastenkürzel oder mit einem Fusspedal. Die letzten beiden wirken in jedem Programm (nur unter Windows).
+
+**Tastenkürzel.** `Ctrl+Alt+Shift+P` stempelt ein und aus, gleich welches Programm gerade im Vordergrund ist. Unter *Einstellungen → Tastenkürzel und Pedal* trägst du eine andere Kombination ein; dort steht auch, ob Windows das Kürzel angenommen hat.
+
+**Pedal (freiwillig).** Ein USB-Fusspedal meldet sich am Computer als Tastatur und sendet eine einzige Taste.
 
 1. Leg mit der Software des Pedal-Herstellers fest, dass das Pedal die Taste **F13** sendet. Diese Taste gibt es auf normalen Tastaturen nicht.
-2. In PYT steht unter *Einstellungen → Pedal und Tastenkürzel* bereits F13. Dort siehst du auch, ob die Taste angemeldet werden konnte.
+2. In PYT steht unter *Einstellungen → Tastenkürzel und Pedal* bei «Taste des Pedals» bereits F13. Dort siehst du auch, ob die Taste angemeldet werden konnte.
 
-Lässt sich F13 am Pedal nicht einstellen, nimm eine ungewöhnliche Kombination wie `Ctrl+Alt+Shift+F12` und trag dieselbe in PYT ein.
+Lässt sich F13 am Pedal nicht einstellen, lass es das Tastenkürzel `Ctrl+Alt+Shift+P` senden. Das kennt PYT schon; du musst nichts weiter eintragen.
 
-Ohne Pedal stempelst du mit dem zweiten Tastenkürzel (Vorgabe `Ctrl+Alt+Shift+P`), im Browser oder im Programmfenster.
-
-Nach einem Druck aufs Pedal blendet PYT unten rechts kurz ein, was geschehen ist. Die Karte ist orange, wenn die Zeit jetzt läuft, und hell nach dem Ausstempeln. Dieselbe Einblendung meldet ein erreichtes Tagessoll.
+Nach Tastenkürzel oder Pedal blendet PYT unten rechts kurz ein, was geschehen ist. Die Karte ist orange, wenn die Zeit jetzt läuft, und hell nach dem Ausstempeln. Dieselbe Einblendung meldet ein erreichtes Tagessoll.
 
 ![Die Einblendung nach dem Ein- und nach dem Ausstempeln](docs/einblendung.png)
 
@@ -203,15 +208,15 @@ Dann `Setup-bauen.bat` doppelklicken. Das Skript
 
 Das Ergebnis liegt im Ordner `dist`. Die Werkzeuge landen im Ordner `build`; beide Ordner darfst du jederzeit löschen. `Setup-bauen.bat --skip-tests` überspringt Schritt 1, `--skip-check` Schritt 3.
 
-Für die Einrichtung auf mehreren Computern läuft die Setup-Datei auch still: `PYT-Setup-1.0.0b2.exe /S`, dazu nach Wunsch `/AUTOSTART=1` und `/DESKTOP=0`. `/LANGUAGE=de` oder `/LANGUAGE=en` legt die Sprache des Installers fest.
+Für die Einrichtung auf mehreren Computern läuft die Setup-Datei auch still: `PYT-Setup-1.0.0b3.exe /S`, dazu nach Wunsch `/AUTOSTART=1` und `/DESKTOP=0`. `/LANGUAGE=de` oder `/LANGUAGE=en` legt die Sprache des Installers fest.
 
 ## Auf GitHub bauen
 
-Wie du das Projekt privat auf GitHub stellst, steht Schritt für Schritt in `GITHUB-ANLEITUNG.md`. Liegt das Projekt auf GitHub, baut der Auftrag `.github/workflows/windows.yml` PYT bei jedem Hochladen auf «main» auf einem Windows-Rechner von GitHub: Er führt die Tests mit Python 3.11, 3.12 und 3.13 aus, baut `PYT.exe`, Setup-Datei und tragbare Fassung (mit `--strict`: ohne vollständige Lizenztexte oder ohne NSIS bricht er ab), richtet die Setup-Datei still ein, prüft sie mit `packaging/windows/installer-test.ps1` und entfernt sie wieder. Die fertigen Dateien liegen danach beim Lauf unter «Artifacts».
+Bei jedem Hochladen auf «main» baut der Auftrag `.github/workflows/windows.yml` PYT auf einem Windows-Rechner von GitHub: Er führt die Tests mit Python 3.11, 3.12 und 3.13 aus, baut `PYT.exe`, Setup-Datei und tragbare Fassung (mit `--strict`: ohne vollständige Lizenztexte oder ohne NSIS bricht er ab), richtet die Setup-Datei still ein, prüft sie mit `packaging/windows/installer-test.ps1` und entfernt sie wieder. Die fertigen Dateien liegen danach beim Lauf unter «Artifacts».
 
-Eine Version unter «Releases» entsteht, wenn du den Bau unter *Actions → Windows → Run workflow* mit dem Häkchen «Als Version veröffentlichen» startest; der Tag heisst dann `v` plus die Version aus `pyt/__init__.py`, also `v1.0.0b2`. Mit Git geht es auch über einen hochgeladenen Tag; er muss zur Version passen. Versionen mit `a`, `b` oder `rc` am Ende erscheinen dort als Vorabversion. Den Text des Eintrags liefert `packaging/windows/release-notes.md`.
+Eine Version unter «Releases» entsteht, wenn du den Bau unter *Actions → Windows → Run workflow* mit dem Häkchen «Als Version veröffentlichen» startest; der Tag heisst dann `v` plus die Version aus `pyt/__init__.py`, also `v1.0.0b3`. Mit Git geht es auch über einen hochgeladenen Tag; er muss zur Version passen. Versionen mit `a`, `b` oder `rc` am Ende erscheinen dort als Vorabversion. Den Text des Eintrags liefert `packaging/windows/release-notes.md`.
 
-Python schreibt die Beta als `1.0.0b2`. Windows verlangt für exe-Datei und Installer reine Zahlen; dort steht `1.0.0`, der Name der Setup-Datei behält die volle Version.
+Python schreibt die Beta als `1.0.0b3`. Windows verlangt für exe-Datei und Installer reine Zahlen; dort steht `1.0.0`, der Name der Setup-Datei behält die volle Version.
 
 ## Aufbau
 
@@ -236,7 +241,8 @@ pyt/                   das Programm
   taskbar.py           Lämpchen in der Windows-Taskleiste, solange die Zeit läuft
   look.py              Farben und Formen dieser Fenster, passend zur Weboberfläche
   paint.py             zeichnet runde Flächen, Tasten und Sockel als Bilder
-  hotkey.py            Tastenkürzel für Pedal und Tastatur (Windows)
+  hotkey.py            Tastenkürzel für Tastatur und Pedal (Windows)
+  links.py             die Adresse der Webseite von PYT; das Programm zeigt sie nur als Verweise
   i18n.py              Texte und Sprachwahl (Sprache des Computers oder Einstellung)
   csvexport.py         CSV-Datei für Excel
   selfcheck.py         Selbstprüfung des verpackten Programms
@@ -288,7 +294,7 @@ Am Ende muss `OK` stehen. Einige Tests öffnen für einen Augenblick echte Fenst
 
 ## Stand und nächste Schritte
 
-PYT ist eine Beta. Entwickelt wird unter Linux mit Python 3.11 bis 3.13 und Chrome. Bei jeder Änderung prüft GitHub den Stand auf einem Windows-Rechner: Tests mit Python 3.11, 3.12 und 3.13, Bau von `PYT.exe` und Setup-Datei, stille Einrichtung, Prüfung und Entfernen. Was sich nur von Hand prüfen lässt (Pedal, Ton, das Aussehen von Fenster und Taskleiste, der Installer mit der Maus), steht in `TESTANLEITUNG.md`; die Beta 1 hat diese Prüfung unter Windows bestanden. Unter Linux läuft PYT ohne Pedal und Tastenkürzel, macOS ist ungeprüft.
+PYT ist eine Beta. Entwickelt wird unter Linux mit Python 3.11 bis 3.13 und Chrome. Bei jeder Änderung prüft GitHub den Stand auf einem Windows-Rechner: Tests mit Python 3.11, 3.12 und 3.13, Bau von `PYT.exe` und Setup-Datei, stille Einrichtung, Prüfung und Entfernen. Was sich nur von Hand prüfen lässt (Tastenkürzel, Pedal, Ton, das Aussehen von Fenster und Taskleiste, der Installer mit der Maus), prüft Adrian Regez unter Windows von Hand; die Beta 1 hat diese Prüfung bestanden. Unter Linux läuft PYT ohne Tastenkürzel und Pedal, macOS ist ungeprüft.
 
 Die englische Fassung ist neu. Wer über einen schiefen Satz stolpert, meldet ihn bitte als [Issue](https://github.com/AdiRegez/PYT/issues).
 
@@ -303,17 +309,13 @@ Geplant:
 
 PYT ist ein Freizeitprojekt. Fehler und Wünsche nimmt die Seite [Issues](https://github.com/AdiRegez/PYT/issues) entgegen; Antworten kommen, wenn Zeit ist, und ohne Gewähr. Wie du einen Fehler so meldest, dass er sich finden lässt, und wie eine weitere Sprache entsteht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken meldest du bitte vertraulich, siehe [SECURITY.md](SECURITY.md).
 
-Wenn dir PYT Arbeit abnimmt, kannst du die Entwicklung über [GitHub Sponsors](https://github.com/sponsors/AdiRegez) unterstützen.
-
-## Entstehung
-
-Der Code von PYT ist im Gespräch mit einem KI-Assistenten (Claude von Anthropic) entstanden. Adrian Regez stellt die Anforderungen, trifft die Entscheidungen und prüft die Fassungen unter Windows von Hand. Über die Zusagen des Programms (keine Verbindung ins Internet, Daten nur auf dem eigenen Computer) wachen automatische Tests, die jede und jeder selbst laufen lassen kann.
+Wenn dir PYT Arbeit abnimmt, kannst du die Entwicklung über [GitHub Sponsors](https://github.com/sponsors/AdiRegez) unterstützen. Kurse zu PYT gibt es auf Anfrage, siehe [punchyourtime.com/kurse.html](https://punchyourtime.com/kurse.html).
 
 ## Lizenz
 
 PYT ist freie Software unter der MIT-Lizenz. © 2026 Adrian Regez. Du darfst PYT nutzen, weitergeben und verändern; der Lizenztext steht in der Datei `LICENSE`.
 
-Logo, Uhrfigur, Pausensymbole, Bildschirmfotos und Texte sind für PYT gemacht und stehen wie das Programm unter der MIT-Lizenz.
+Logo, Uhrfigur, Pausensymbole und die übrigen Symbole, Bildschirmfotos und Texte sind eigens für PYT erstellt. Keines der Bilder und Symbole stammt aus einer Bildagentur oder einer fremden Symbolsammlung. Sie stehen wie das Programm unter der MIT-Lizenz.
 
 **Schriften.** Beide stehen unter der SIL Open Font License 1.1; die Lizenztexte liegen im Ordner `web/fonts`.
 

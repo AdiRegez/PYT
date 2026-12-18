@@ -6,14 +6,16 @@
 
 PYT is a punch clock for your own computer. You punch in and out with a click, a keyboard shortcut or a USB foot pedal, on projects if you like, and you can note what you did. PYT also reminds you to take movement breaks and of fixed tasks during the day.
 
-Version 1.0.0 Beta 2 (`1.0.0b2`) speaks English and German. What changes from version to version is listed in [CHANGELOG.md](CHANGELOG.md).
+Version 1.0.0 Beta 3 (`1.0.0b3`) speaks English and German. What changes from version to version is listed in [CHANGELOG.md](CHANGELOG.md).
+
+Website: [punchyourtime.com](https://punchyourtime.com/en/)
 
 ![The punch clock in the browser](docs/en/punch-clock.png)
 
 ## What PYT does
 
 - **Punch with one click.** One big key punches in and out. Every project has a key of its own; a click on it switches the clock to that project.
-- **Pedal or keyboard shortcut** (Windows). PYT reacts to a key of your choice, even while another program is in the foreground.
+- **Keyboard shortcut or pedal** (Windows). `Ctrl+Alt+Shift+P` punches even while another program is in the foreground; you can choose another shortcut. A USB foot pedal does the same if you care to connect one.
 - **Comments.** For every entry you can note what you did, right away or later. You don't have to.
 - **Search.** Under “Entries” you search all comments and project names and jump from a result to its day.
 - **Corrections.** Entries can be added, changed and deleted. Times you enter or change by hand are stamped red; times stamped by the clock are black.
@@ -27,10 +29,11 @@ Version 1.0.0 Beta 2 (`1.0.0b2`) speaks English and German. What changes from ve
 ## Your data stays with you
 
 - All data is stored as readable JSON files on your computer.
-- PYT has no internet features. It sends nothing, downloads nothing and does not look for updates.
+- PYT sends nothing, downloads nothing and does not look for updates.
+- The footer and “About PYT” show three links to the PYT website (website, legal notice, privacy). They only open in your browser when you click them; PYT itself never fetches them.
 - The web interface comes from a small server that can only be reached on this computer (address `127.0.0.1`). Other devices on the network do not see it.
 - Fonts, images and logo are in the program folder. The page loads nothing from the internet.
-- Automated tests guard these promises (`tests/test_web.py`).
+- Automated tests guard these promises (`tests/test_web.py`, `tests/test_links.py`).
 
 ## Install
 
@@ -40,19 +43,19 @@ There are two ways. Both use the same data folder; you can switch at any time.
 
 The files are on the [Releases](https://github.com/AdiRegez/PYT/releases) page.
 
-`PYT-Setup-1.0.0b2.exe` sets up PYT for your user account. It needs no administrator rights. The installer creates a Start menu entry and, if you wish, a desktop shortcut and an autostart at sign-in. It speaks English and German and follows the display language of Windows. PYT can be removed again under *Settings → Apps*; your times are kept.
+`PYT-Setup-1.0.0b3.exe` sets up PYT for your user account. It needs no administrator rights. The installer creates a Start menu entry and, if you wish, a desktop shortcut and an autostart at sign-in. It speaks English and German and follows the display language of Windows. PYT can be removed again under *Settings → Apps*; your times are kept.
 
-There is also `PYT-1.0.0b2-windows-portable.zip`: unpack it and start `PYT.exe`, for example from a USB stick. This portable edition stores the times in the folder `data` next to `PYT.exe`.
+There is also `PYT-1.0.0b3-windows-portable.zip`: unpack it and start `PYT.exe`, for example from a USB stick. This portable edition stores the times in the folder `data` next to `PYT.exe`.
 
 You can also build both files from the source yourself, see [Building the Windows edition](#building-the-windows-edition).
 
-The setup file is not signed. That is why Windows shows “Windows protected your PC” at the first start. *More info* → *Run anyway* continues.
+The setup file is not signed. That is why Windows shows “Windows protected your PC” at the first start. *More info* → *Run anyway* continues. For the same reason an antivirus program may speak up.
 
 ### From source (with Python)
 
 Requirements:
 
-- Windows 10 or 11. PYT also runs on Linux, there without pedal and keyboard shortcuts. macOS is untested.
+- Windows 10 or 11. PYT also runs on Linux, there without keyboard shortcut and pedal. macOS is untested.
 - Python 3.11 or newer, from [python.org](https://www.python.org/downloads/) or the Microsoft Store. No additional packages are needed.
 - A current browser (Edge, Chrome or Firefox).
 
@@ -67,7 +70,7 @@ On Linux you start with `python3 PYT.pyw`. If PYT does not start, `PYT-Diagnose.
 
 ![The program window: punched out and while the time is running](docs/en/program-window.png)
 
-After the start a small program window appears, and the browser opens the punch clock. As long as the program window is open, the page in the browser, the pedal and the reminders work. You may close the browser; the time keeps running.
+After the start a small program window appears, and the browser opens the punch clock. As long as the program window is open, the page in the browser, the keyboard shortcut, the pedal and the reminders work. You may close the browser; the time keeps running.
 
 In the program window you punch with the big key, also with the space bar or the Enter key. While the time is running, the panel is orange and the key stays latched. You quit PYT with “Quit”. If the time is still running, PYT punches you out.
 
@@ -93,18 +96,20 @@ The plain window also appears by itself if the drawn one cannot be built on a co
 
 If PYT should start at every sign-in, tick that in the installer. Without the installer, put a shortcut to `PYT-starten.bat` into the startup folder; you open it with `Win+R` and `shell:startup`.
 
-## Setting up the pedal
+## Keyboard shortcut and pedal
 
-The pedal shows up on the computer as a keyboard and sends a single key.
+You can punch in three ways: with a click in the browser or in the program window, with a keyboard shortcut or with a foot pedal. The last two work in every program (on Windows only).
+
+**Keyboard shortcut.** `Ctrl+Alt+Shift+P` punches in and out, whichever program is in the foreground. Under *Settings → Keyboard shortcut and pedal* you can enter another combination; there you also see whether Windows accepted the shortcut.
+
+**Pedal (optional).** A USB foot pedal shows up on the computer as a keyboard and sends a single key.
 
 1. Use the pedal manufacturer's software to make the pedal send the key **F13**. Ordinary keyboards do not have this key.
-2. In PYT, *Settings → Pedal and keyboard shortcuts* already says F13. There you also see whether the key could be registered.
+2. In PYT, *Settings → Keyboard shortcut and pedal* already says F13 under “Key of the pedal”. There you also see whether the key could be registered.
 
-If F13 cannot be set on the pedal, take an unusual combination such as `Ctrl+Alt+Shift+F12` and enter the same one in PYT.
+If F13 cannot be set on the pedal, have it send the keyboard shortcut `Ctrl+Alt+Shift+P`. PYT already knows it; you don't have to enter anything else.
 
-Without a pedal you punch with the second shortcut (default `Ctrl+Alt+Shift+P`), in the browser or in the program window.
-
-After a press on the pedal, PYT briefly shows at the bottom right what happened. The card is orange when the time is now running, and light after punching out. The same pop-up announces a daily target that has been reached.
+After the shortcut or the pedal, PYT briefly shows at the bottom right what happened. The card is orange when the time is now running, and light after punching out. The same pop-up announces a daily target that has been reached.
 
 ![The pop-up after punching in and after punching out](docs/en/toast.png)
 
@@ -203,15 +208,15 @@ Then double-click `Setup-bauen.bat` (“build setup”; its messages are in Germ
 
 The result is in the folder `dist`. The tools end up in the folder `build`; you may delete both folders at any time. `Setup-bauen.bat --skip-tests` skips step 1, `--skip-check` step 3.
 
-For setting up several computers the setup file also runs silently: `PYT-Setup-1.0.0b2.exe /S`, with `/AUTOSTART=1` and `/DESKTOP=0` if you wish. `/LANGUAGE=en` or `/LANGUAGE=de` sets the installer's language.
+For setting up several computers the setup file also runs silently: `PYT-Setup-1.0.0b3.exe /S`, with `/AUTOSTART=1` and `/DESKTOP=0` if you wish. `/LANGUAGE=en` or `/LANGUAGE=de` sets the installer's language.
 
 ## Building on GitHub
 
 The job `.github/workflows/windows.yml` builds PYT on a Windows machine at GitHub every time something is uploaded to `main`: it runs the tests with Python 3.11, 3.12 and 3.13, builds `PYT.exe`, the setup file and the portable edition (with `--strict`: without complete license texts or without NSIS it stops), sets the setup file up silently, checks it with `packaging/windows/installer-test.ps1` and removes it again. Afterwards the finished files are attached to the run under “Artifacts”.
 
-A version under “Releases” is created when you start the build under *Actions → Windows → Run workflow* with the box “Als Version veröffentlichen” (publish as a version) ticked; the tag is then `v` plus the version from `pyt/__init__.py`, that is `v1.0.0b2`. With Git a pushed tag works as well; it has to match the version. Versions ending in `a`, `b` or `rc` appear there as pre-releases. The text of the release comes from `packaging/windows/release-notes.md`.
+A version under “Releases” is created when you start the build under *Actions → Windows → Run workflow* with the box “Als Version veröffentlichen” (publish as a version) ticked; the tag is then `v` plus the version from `pyt/__init__.py`, that is `v1.0.0b3`. With Git a pushed tag works as well; it has to match the version. Versions ending in `a`, `b` or `rc` appear there as pre-releases. The text of the release comes from `packaging/windows/release-notes.md`.
 
-Python writes the beta as `1.0.0b2`. Windows demands plain numbers for the exe file and the installer; there it says `1.0.0`, while the name of the setup file keeps the full version.
+Python writes the beta as `1.0.0b3`. Windows demands plain numbers for the exe file and the installer; there it says `1.0.0`, while the name of the setup file keeps the full version.
 
 ## Structure
 
@@ -236,7 +241,8 @@ pyt/                   the program
   taskbar.py           lamp in the Windows taskbar while the time is running
   look.py              colors and shapes of these windows, matching the web interface
   paint.py             draws round areas, keys and bases as images
-  hotkey.py            keyboard shortcuts for pedal and keyboard (Windows)
+  hotkey.py            keyboard shortcuts for keyboard and pedal (Windows)
+  links.py             the address of the PYT website; the program only shows it as links
   i18n.py              texts and choice of language (computer's language or setting)
   csvexport.py         CSV file for Excel
   selfcheck.py         self-check of the packed program
@@ -288,7 +294,7 @@ The last line has to say `OK`. Some tests open real windows for a moment. Withou
 
 ## Status and next steps
 
-PYT is a beta. It is developed on Linux with Python 3.11 to 3.13 and Chrome. With every change GitHub checks the state on a Windows machine: tests with Python 3.11, 3.12 and 3.13, build of `PYT.exe` and the setup file, silent setup, check and removal. What can only be checked by hand (pedal, sound, the look of window and taskbar, the installer with the mouse) is described in `TESTANLEITUNG.md` (test guide, in German); Beta 1 passed this check on Windows. On Linux PYT runs without pedal and keyboard shortcuts; macOS is untested.
+PYT is a beta. It is developed on Linux with Python 3.11 to 3.13 and Chrome. With every change GitHub checks the state on a Windows machine: tests with Python 3.11, 3.12 and 3.13, build of `PYT.exe` and the setup file, silent setup, check and removal. What can only be checked by hand (keyboard shortcut, pedal, sound, the look of window and taskbar, the installer with the mouse) is checked by hand on Windows by Adrian Regez; Beta 1 passed this check. On Linux PYT runs without keyboard shortcut and pedal; macOS is untested.
 
 The English version is new. If you stumble over an awkward sentence, please report it as an [issue](https://github.com/AdiRegez/PYT/issues).
 
@@ -303,17 +309,13 @@ Planned:
 
 PYT is a spare-time project. Bugs and wishes go to the [Issues](https://github.com/AdiRegez/PYT/issues) page; answers come when there is time, and without guarantee. How to report a bug so that it can be found, and how another language is added, is described in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems in confidence, see [SECURITY.md](SECURITY.md).
 
-If PYT saves you work, you can support its development through [GitHub Sponsors](https://github.com/sponsors/AdiRegez).
-
-## How PYT was made
-
-The code of PYT was written in conversation with an AI assistant (Claude by Anthropic). Adrian Regez sets the requirements, makes the decisions and checks the versions on Windows by hand. Automated tests that anyone can run guard the program's promises (no connection to the internet, data only on your own computer).
+If PYT saves you work, you can support its development through [GitHub Sponsors](https://github.com/sponsors/AdiRegez). Courses on PYT are available on request, see [punchyourtime.com/en/courses.html](https://punchyourtime.com/en/courses.html).
 
 ## License
 
 PYT is free software under the MIT license. © 2026 Adrian Regez. You may use, share and modify PYT; the license text is in the file `LICENSE`.
 
-Logo, clock character, break symbols, screenshots and texts were made for PYT and are under the MIT license like the program.
+Logo, clock character, break symbols and the other symbols, screenshots and texts were created specifically for PYT. None of the images and symbols comes from an image agency or a third-party icon collection. Like the program, they are under the MIT license.
 
 **Fonts.** Both are under the SIL Open Font License 1.1; the license texts are in the folder `web/fonts`.
 

@@ -17,6 +17,7 @@
 ;
 ; Aufruf von Hand:
 ;   makensis -DVERSION=<Versionsnummer> -DPAYLOAD=<Ordner mit PYT.exe> -DOUTFILE=<Zieldatei> -DASSETS=<Ordner mit Bildern> installer.nsi
+; Auf Wunsch dazu -DWEBSITE=<Adresse der Webseite>; build.py nimmt sie aus pyt/links.py.
 
 Unicode true
 ManifestDPIAware true
@@ -254,6 +255,11 @@ Section "$(TEXT_SECTION_MAIN)" SecMain
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${TITLE}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${PUBLISHER}"
+!ifdef WEBSITE
+  ; Die Webseite von PYT beim Eintrag unter «Apps». Windows zeigt sie nur an; abgerufen wird nichts.
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "${WEBSITE}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "HelpLink" "${WEBSITE}"
+!endif
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\PYT.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\PYT-entfernen.exe"'

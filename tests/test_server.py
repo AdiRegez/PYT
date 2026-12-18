@@ -13,6 +13,7 @@ from .helpers import ROOT, TrackerCase
 
 from pyt.hotkey import HotkeyManager
 from pyt.i18n import I18n
+from pyt.links import website_links
 from pyt import server as server_module
 from pyt.server import AlreadyRunning, AppContext, create_server, is_pyt_instance, stop_running_instance
 
@@ -80,6 +81,8 @@ class ApiTests(ServerCase):
         status, data = self.call("GET", "/api/ping")
         self.assertEqual((status, data["app"]), (200, "PYT"))
         self.assertEqual(data["language"], "de")  # damit lädt die Seite ihre Texte in der richtigen Sprache
+        # Die Verweise auf die Webseite von PYT kommen von hier; abgerufen wird dabei nichts.
+        self.assertEqual(data["links"], website_links("de"))
         status, data = self.call("GET", "/api/status")
         self.assertEqual(status, 200)
         self.assertIsNone(data["running"])
@@ -225,6 +228,8 @@ class ApiTests(ServerCase):
         self.assertEqual(len(changed), 1)  # so erfährt das Programmfenster davon
         # Ab sofort antwortet der Server englisch, auch mit Fehlermeldungen …
         self.assertEqual(self.call("GET", "/api/ping")[1]["language"], "en")
+        self.assertEqual(self.call("GET", "/api/ping")[1]["links"], website_links("en"))
+        self.assertEqual(self.call("GET", "/api/settings")[1]["links"], website_links("en"))
         self.assertEqual(self.call("GET", "/api/status")[1]["language"], "en")
         status, data = self.call("GET", "/api/entries?from=gestern&to=heute")
         self.assertEqual(data["error"]["message"], "The date is missing or invalid.")

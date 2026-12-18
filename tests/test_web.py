@@ -2,7 +2,8 @@
 
 - Jeder Text, den das Programm benutzt, steht in der Sprachdatei.
 - Jede Übersetzung kennt dieselben Texte mit denselben Platzhaltern.
-- Die Weboberfläche verweist nur auf Dateien, die es gibt, und auf keine Adresse im Internet.
+- Die Weboberfläche verweist nur auf Dateien, die es gibt; eine Adresse im Internet steht in keiner ihrer Dateien.
+  Die drei Verweise auf die Webseite von PYT bekommt sie vom Programm (siehe test_links.py).
 - Das Programm selbst enthält keinen Code, der ins Internet greift.
 """
 
@@ -21,7 +22,7 @@ WEB = ROOT / "web"
 PACKAGE = ROOT / "pyt"
 
 GROUPS = (
-    "a11y|action|breaks|card|color|csv|duration|entries|entry|error|format|header|list|nav|notice|offline|"
+    "a11y|action|breaks|card|color|csv|duration|entries|entry|error|format|header|link|nav|notice|offline|"
     "employer|pause|project|projects|punch|report|search|settings|startup|target|toast|window"
 )
 KEY_LITERAL = re.compile(r"""['"`]((?:%s)\.[a-z0-9_]+)['"`]""" % GROUPS)
@@ -86,7 +87,7 @@ class LanguageFileTests(unittest.TestCase):
     def test_texts_are_not_empty_and_use_swiss_spelling(self):
         for key, text in self.strings.items():
             self.assertIsInstance(text, str, key)
-            self.assertTrue(text.strip() or key == "list.or", key)
+            self.assertTrue(text.strip(), key)
             self.assertNotIn("ß", text, key)
 
     def test_placeholders_are_well_formed(self):
@@ -121,7 +122,7 @@ class TranslationTests(unittest.TestCase):
         for code, strings in self.others.items():
             for key, text in strings.items():
                 self.assertIsInstance(text, str, f"{code}: {key}")
-                self.assertTrue(text.strip() or key == "list.or", f"{code}: {key}")
+                self.assertTrue(text.strip(), f"{code}: {key}")
                 self.assertEqual(text.count("{"), text.count("}"), f"{code}: {key}")
                 self.assertEqual(sorted(re.findall(r"\{([^}]*)\}", text)),
                                  sorted(re.findall(r"\{([^}]*)\}", self.german[key])), f"{code}: {key}")

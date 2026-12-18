@@ -386,6 +386,12 @@ def add_licenses(payload: Path) -> list[str]:
     return missing
 
 
+def website() -> str:
+    """Die Adresse der Webseite von PYT, wie sie in pyt/links.py steht (dort ohne Schrägstrich am Ende)."""
+    text = (ROOT / "pyt" / "links.py").read_text(encoding="utf-8")
+    return re.search(r'^WEBSITE = "(https://[^"]+)"', text, re.M).group(1) + "/"
+
+
 def find_makensis() -> str | None:
     found = shutil.which("makensis")
     if found:
@@ -417,6 +423,8 @@ def build_installer(payload: Path, number: str) -> Path | None:
         f"{define}VERSION={number}", f"{define}VERSION_NUMBER={windows_number(number)}",
         f"{define}PAYLOAD={payload}", f"{define}OUTFILE={output}",
         f"{define}ASSETS={ROOT / 'web' / 'img'}",
+        # Die Webseite für den Eintrag unter «Apps», aus derselben Stelle wie im Programm.
+        f"{define}WEBSITE={website()}",
     ]
     for name, key in (("installer-seite.bmp", "WIZARD_IMAGE"), ("installer-kopf.bmp", "HEADER_IMAGE")):
         if (HERE / name).is_file():

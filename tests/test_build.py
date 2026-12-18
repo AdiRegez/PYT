@@ -210,6 +210,16 @@ class InstallerLanguageTests(unittest.TestCase):
             self.assertNotIn("$\\r$\\n", text)
             self.assertLessEqual(len(text), 150, text)
 
+    def test_website_comes_from_the_program_and_is_only_recorded(self):
+        # Der Eintrag unter «Apps» nennt die Webseite. Die Adresse steht nur in pyt/links.py; das Bauskript reicht sie durch.
+        from pyt.links import WEBSITE
+        self.assertEqual(build.website(), WEBSITE + "/")
+        self.assertIn('WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "${WEBSITE}"', self.script)
+        self.assertIn('WriteRegStr HKCU "${UNINSTALL_KEY}" "HelpLink" "${WEBSITE}"', self.script)
+        self.assertNotIn("http", self.script)  # das Skript selbst nennt keine Adresse und ruft nichts ab
+        build_script = (ROOT / "packaging" / "windows" / "build.py").read_text(encoding="utf-8")
+        self.assertIn('f"{define}WEBSITE={website()}"', build_script)
+
     def test_language_can_be_given_on_the_command_line(self):
         self.assertIn('${GetOptions} $R0 "/LANGUAGE=" $R1', self.script)
         self.assertIn("StrCpy $LANGUAGE ${LANG_GERMAN}", self.script)
