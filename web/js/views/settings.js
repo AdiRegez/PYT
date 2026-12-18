@@ -1,4 +1,4 @@
-// Einstellungen: Pedal und Tastenkürzel, Rückmeldung, Verhalten (mit Sprache), Daten.
+// Einstellungen: Tastenkürzel und Pedal, Rückmeldung, Verhalten (mit Sprache), Daten, Über PYT.
 
 import { api } from '../api.js';
 import { confirmDialog, showError, toast } from '../components/feedback.js';
@@ -119,14 +119,20 @@ export function mount(container) {
         h('p', { class: 'field-hint' }, t('settings.language_hint')));
     }
 
+    /** Ein Verweis auf die Webseite von PYT. Er öffnet sich in einem neuen Tab; PYT selbst ruft nichts ab. */
+    const outside = (name, text) => h('a', {
+      href: data.links[name], target: '_blank', rel: 'noopener noreferrer', dataset: { link: name },
+    }, text);
+
     const section = (titleKey, ...children) => h('section', { class: 'panel settings__section' },
       h('h2', { class: 'panel__title' }, t(titleKey)), ...children);
 
     holder.replaceChildren(
       section('settings.pedal_title',
         h('p', { class: 'lead' }, t(hotkeys.supported ? 'settings.pedal_lead' : 'settings.pedal_unsupported')),
-        hotkeyField('hotkey_primary', 'primary', 'settings.hotkey_primary', 'settings.hotkey_primary_help'),
-        hotkeyField('hotkey_secondary', 'secondary', 'settings.hotkey_secondary', 'settings.hotkey_secondary_help')),
+        // Zuerst das Kürzel, das jede Tastatur kann; das Pedal ist eine Zugabe.
+        hotkeyField('hotkey_secondary', 'secondary', 'settings.hotkey_secondary', 'settings.hotkey_secondary_help'),
+        hotkeyField('hotkey_primary', 'primary', 'settings.hotkey_primary', 'settings.hotkey_primary_help')),
       section('settings.feedback_title',
         h('p', { class: 'lead' }, t('settings.feedback_lead')),
         checkbox('toast', 'settings.toast'),
@@ -169,6 +175,11 @@ export function mount(container) {
             h('p', null, t('settings.version', { version: data.version })),
             h('p', null, t('settings.license', { copyright: data.copyright, license: data.license })),
             h('p', null, t('settings.privacy')),
+            h('p', { class: 'about__links' },
+              outside('website', new URL(data.links.website).host),
+              outside('imprint', t('link.imprint')),
+              outside('privacy', t('link.privacy'))),
+            h('p', { class: 'field-hint' }, t('link.note')),
             h('p', { class: 'field-hint' }, t('settings.address', { port: data.port })))),
         h('div', { class: 'toolbar settings__quit' },
           h('button', {

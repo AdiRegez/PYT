@@ -264,9 +264,14 @@ export function mount(container) {
       punchHint.textContent = t('punch.resume', { project: projectInfo(status.last_project).name });
     }
 
-    const active = Object.values((status.hotkeys && status.hotkeys.keys) || {})
-      .filter((key) => key.active).map((key) => key.combo);
-    hotkeyHint.textContent = active.length ? t('punch.hotkey_hint', { keys: active.join(t('list.or')) }) : '';
+    // Zuerst das Kürzel der Tastatur, dann die Taste des Pedals; genannt wird nur, was angemeldet ist.
+    const combos = (status.hotkeys && status.hotkeys.keys) || {};
+    const shortcut = combos.secondary && combos.secondary.active ? combos.secondary.combo : '';
+    const pedal = combos.primary && combos.primary.active ? combos.primary.combo : '';
+    if (shortcut && pedal) hotkeyHint.textContent = t('punch.hotkey_hint_both', { keys: shortcut, pedal });
+    else if (shortcut) hotkeyHint.textContent = t('punch.hotkey_hint', { keys: shortcut });
+    else if (pedal) hotkeyHint.textContent = t('punch.hotkey_hint_pedal', { pedal });
+    else hotkeyHint.textContent = '';
 
     // Kommentarfeld: gehört immer zu genau einem Abschnitt.
     const entryId = isRunning ? running.id : null;

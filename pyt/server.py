@@ -37,6 +37,7 @@ from .csvexport import build_csv, list_separator
 from .health import HealthService
 from .hotkey import HotkeyError, parse_combo
 from .i18n import AUTO, LANGUAGES, resolve_language
+from .links import website_links
 from .storage import StorageError
 from .timeutil import parse_date, parse_iso
 
@@ -192,8 +193,14 @@ def _full_status(ctx: AppContext) -> dict:
 
 @route("GET", "/api/ping")
 def api_ping(ctx, request):
-    # Die Seite fragt hier beim Laden auch nach der Sprache, in der sie ihre Texte holen soll.
-    return {"app": APP_NAME, "version": __version__, "language": ctx.i18n.language}
+    # Die Seite fragt hier beim Laden auch nach der Sprache, in der sie ihre Texte holen soll,
+    # und nach den Verweisen auf die Webseite von PYT. Abgerufen wird die Webseite dabei nicht.
+    return {
+        "app": APP_NAME,
+        "version": __version__,
+        "language": ctx.i18n.language,
+        "links": website_links(ctx.i18n.language),
+    }
 
 
 @route("GET", "/api/status")
@@ -438,6 +445,7 @@ def _settings_payload(ctx: AppContext) -> dict:
         "version": __version__,
         "copyright": __copyright__,
         "license": __license__,
+        "links": website_links(ctx.i18n.language),
     }
 
 

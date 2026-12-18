@@ -30,6 +30,7 @@ const miniText = miniStatus.querySelector('.mini-status__text');
 const miniBefore = miniStatus.querySelector('.mini-status__before');
 const offlineBar = document.getElementById('offline');
 const favicon = document.getElementById('favicon');
+const colophon = document.getElementById('colophon');
 
 let unmount = null;
 let shownView = null;
@@ -80,24 +81,42 @@ function updateOffline() {
   offlineBar.hidden = store.online;
 }
 
-/** Die Sprache, die im Programm eingestellt ist. Antwortet es nicht, entscheidet die Sprache des Browsers. */
-async function wantedLanguage() {
+/**
+ * Was das Programm beim Start mitteilt: die eingestellte Sprache und die Verweise auf die Webseite von PYT.
+ * Antwortet es nicht, entscheidet die Sprache des Browsers, und die Verweise bleiben weg.
+ */
+async function startInfo() {
   try {
     const info = await api.get('/api/ping');
-    if (info && typeof info.language === 'string') return info.language;
+    if (info && typeof info.language === 'string') return info;
   } catch (error) {
     console.error(error);
   }
-  return /^de(-|$)/i.test(navigator.language || '') ? 'de' : 'en';
+  return { language: /^de(-|$)/i.test(navigator.language || '') ? 'de' : 'en', links: null };
+}
+
+/** Die Fusszeile mit den Verweisen auf Webseite, Impressum und Datenschutz. Erst ein Klick öffnet sie im Browser. */
+function showColophon(links) {
+  if (!links) return;
+  for (const anchor of colophon.querySelectorAll('a[data-link]')) {
+    const address = links[anchor.dataset.link];
+    if (!address) return;
+    anchor.href = address;
+    // Der Verweis auf die Webseite heisst wie die Webseite selbst.
+    if (anchor.dataset.link === 'website') anchor.textContent = new URL(address).host;
+  }
+  colophon.hidden = false;
 }
 
 async function boot() {
+  const info = await startInfo();
   try {
-    await loadLanguage(await wantedLanguage());
+    await loadLanguage(info.language);
     applyStaticTexts();
   } catch (error) {
     console.error(error); // Die Seite bleibt mit den eingebauten deutschen Texten benutzbar.
   }
+  showColophon(info.links);
   on('status', updateHeader);
   on('data', updateHeader);
   on('tick', updateHeader);

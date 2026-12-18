@@ -57,13 +57,13 @@ export function clear(element) {
 }
 
 const ICON_PATHS = {
-  edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
+  edit: 'M4.5 19.5L6 14.5 15.5 5 19 8.5 9.5 18zM6 14.5L9.5 18M13.5 7L17 10.5',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
   plus: 'M12 5v14M5 12h14',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
   close: 'M6 6l12 12M18 6L6 18',
-  hand: 'M4 20h4L19 9l-4-4L4 16v4z',
+  hand: 'M4.5 19.5L6 14.5 15.5 5 19 8.5 9.5 18zM6 14.5L9.5 18',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   folder: 'M3 7h6l2 2h10v10H3z',
   archive: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4',
