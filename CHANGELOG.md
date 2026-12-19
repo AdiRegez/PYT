@@ -21,6 +21,10 @@ Was sich von Version zu Version geändert hat, das Neueste zuerst. Jeder Eintrag
 - The pencil symbols for “edit” and “by hand” are redrawn.
 - README: the three ways of punching (click, keyboard shortcut, pedal) are described side by side. A pedal that cannot send F13 simply sends the keyboard shortcut `Ctrl+Alt+Shift+P`.
 
+**Fixed**
+
+- Installing again without autostart, or uninstalling, now reliably removes PYT's shortcuts, even if Windows briefly holds one open (for example while a virus scanner checks it). Before, the autostart entry could stay behind.
+
 ### Deutsch
 
 **Neu**
@@ -35,6 +39,10 @@ Was sich von Version zu Version geändert hat, das Neueste zuerst. Jeder Eintrag
 - Der Hinweis unter der Stempeltaste nennt zuerst das Tastenkürzel, dann das Pedal. Auf dem Orange der laufenden Uhr ist er dunkler und besser lesbar.
 - Die Stift-Symbole für «Ändern» und «von Hand» sind neu gezeichnet.
 - README: Die drei Wege zu stempeln (Klick, Tastenkürzel, Pedal) stehen gleichwertig nebeneinander. Ein Pedal, das kein F13 senden kann, sendet einfach das Tastenkürzel `Ctrl+Alt+Shift+P`.
+
+**Behoben**
+
+- Eine erneute Einrichtung ohne Autostart und die Deinstallation entfernen die Verknüpfungen von PYT jetzt zuverlässig, auch wenn Windows eine davon kurz offen hält (etwa während ein Virenscanner sie prüft). Bisher konnte der Autostart-Eintrag zurückbleiben.
 
 ## 1.0.0 Beta 2 (`1.0.0b2`) – 2026-12-08
 

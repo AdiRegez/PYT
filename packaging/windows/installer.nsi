@@ -61,6 +61,7 @@ VIProductVersion "${VERSION_NUMBER}.0"
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "Sections.nsh"
+!include "LogicLib.nsh"
 
 !define MUI_ICON "${ASSETS}\pyt.ico"
 !define MUI_UNICON "${ASSETS}\pyt.ico"
@@ -229,6 +230,28 @@ VIProductVersion "${VERSION_NUMBER}.0"
 
 ; ---------------------------------------------------------------------------
 
+; Löscht eine Datei und prüft, dass sie wirklich weg ist. Ein Virenschutz oder Windows selbst hält eine
+; Verknüpfung manchmal kurz offen; dann schlägt das Löschen fehl. Darum bis zu 15 Sekunden lang wiederholen.
+!macro DeleteSurely FILE
+  Push $R9
+  StrCpy $R9 0
+  ${DoWhile} ${FileExists} "${FILE}"
+    ClearErrors
+    Delete "${FILE}"
+    ${IfNot} ${FileExists} "${FILE}"
+      ${Break}
+    ${EndIf}
+    IntOp $R9 $R9 + 1
+    ${If} $R9 >= 60
+      ; Gibt Windows die Datei gar nicht frei, verschwindet sie beim nächsten Neustart.
+      Delete /REBOOTOK "${FILE}"
+      ${Break}
+    ${EndIf}
+    Sleep 250
+  ${Loop}
+  Pop $R9
+!macroend
+
 ; Beendet ein laufendes PYT, damit seine Dateien ersetzt oder gelöscht werden können.
 !macro StopRunning
   IfFileExists "$INSTDIR\PYT.exe" 0 +3
@@ -239,6 +262,10 @@ VIProductVersion "${VERSION_NUMBER}.0"
 Section "$(TEXT_SECTION_MAIN)" SecMain
   SectionIn RO
   !insertmacro StopRunning
+
+  ; Autostart nicht mehr gewünscht: gleich zu Beginn entfernen, bevor die neuen Dateien kommen,
+  ; die ein Virenschutz womöglich gerade prüft.
+  Call AutostartAufraeumen
 
   ; Reste einer älteren Version entfernen, damit nichts Veraltetes liegen bleibt.
   RMDir /r "$INSTDIR\_internal"
@@ -281,12 +308,16 @@ Section /o "$(TEXT_SECTION_AUTOSTART)" SecAutostart
 SectionEnd
 
 ; Wer das Häkchen beim Autostart bei einer erneuten Installation entfernt, will ihn nicht mehr.
+; Zur Sicherheit am Schluss noch einmal nachsehen.
 Section "-AutostartAufräumen"
-  SectionGetFlags ${SecAutostart} $0
-  IntOp $0 $0 & ${SF_SELECTED}
-  StrCmp $0 ${SF_SELECTED} +2
-    Delete "$SMSTARTUP\PYT.lnk"
+  Call AutostartAufraeumen
 SectionEnd
+
+Function AutostartAufraeumen
+  ${IfNot} ${SectionIsSelected} ${SecAutostart}
+    !insertmacro DeleteSurely "$SMSTARTUP\PYT.lnk"
+  ${EndIf}
+FunctionEnd
 
 Function .onInit
   ; Bei einer erneuten Installation bleibt ein vorhandener Autostart angekreuzt.
@@ -327,9 +358,9 @@ FunctionEnd
 Section "Uninstall"
   !insertmacro StopRunning
 
-  Delete "$SMPROGRAMS\PYT.lnk"
-  Delete "$DESKTOP\PYT.lnk"
-  Delete "$SMSTARTUP\PYT.lnk"
+  !insertmacro DeleteSurely "$SMPROGRAMS\PYT.lnk"
+  !insertmacro DeleteSurely "$DESKTOP\PYT.lnk"
+  !insertmacro DeleteSurely "$SMSTARTUP\PYT.lnk"
 
   ; Nur entfernen, was der Installer selbst angelegt hat.
   Delete "$INSTDIR\PYT.exe"

@@ -67,10 +67,16 @@ Remove-Item $report -ErrorAction SilentlyContinue
 
 Write-Host "3. Erneute Einrichtung über die bestehende, ohne Autostart, mit Desktop-Symbol"
 Set-Content -Path "$app\_internal\veraltet.txt" -Value 'alt'
+$started = Get-Date
 $code = Start-AndWait $setup @('/S', '/AUTOSTART=0', '/DESKTOP=1')
 Check "Setup endet ohne Fehler (Rückgabewert $code)" { $code -eq 0 }
 Check "Reste der alten Fassung sind weg" { -not (Test-Path "$app\_internal\veraltet.txt") }
 Check "Autostart entfernt" { -not (Test-Path $startup) }
+if (Test-Path $startup) {
+    # Für die Fehlersuche: Ist es die alte Verknüpfung (nie gelöscht) oder wurde sie neu angelegt?
+    $item = Get-Item $startup
+    Write-Host ("       Verknüpfung noch da: angelegt {0:HH:mm:ss.fff}, geändert {1:HH:mm:ss.fff}; Einrichtung begann {2:HH:mm:ss.fff}" -f $item.CreationTime, $item.LastWriteTime, $started)
+}
 Check "Desktop-Symbol angelegt" { Test-Path $desktop }
 
 Write-Host "4. Entfernen"

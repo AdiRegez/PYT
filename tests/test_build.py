@@ -210,6 +210,16 @@ class InstallerLanguageTests(unittest.TestCase):
             self.assertNotIn("$\\r$\\n", text)
             self.assertLessEqual(len(text), 150, text)
 
+    def test_shortcuts_are_removed_even_if_briefly_held_open(self):
+        # Ein Virenschutz hält eine frische Verknüpfung manchmal kurz offen; ein einfaches Delete scheitert dann still.
+        # Gelöscht wird darum mit Wiederholung und Nachprüfung, der nicht mehr gewünschte Autostart gleich zu Beginn.
+        self.assertIn("!macro DeleteSurely FILE", self.script)
+        self.assertNotRegex(self.script, r'(?m)^\s*Delete "\$(SMSTARTUP|DESKTOP|SMPROGRAMS)\\PYT\.lnk"')
+        for place in ("SMSTARTUP", "DESKTOP", "SMPROGRAMS"):
+            self.assertIn(f'!insertmacro DeleteSurely "${place}\\PYT.lnk"', self.script)
+        main = self.script[self.script.index('Section "$(TEXT_SECTION_MAIN)" SecMain'):]
+        self.assertLess(main.index("Call AutostartAufraeumen"), main.index("File /r"))
+
     def test_website_comes_from_the_program_and_is_only_recorded(self):
         # Der Eintrag unter «Apps» nennt die Webseite. Die Adresse steht nur in pyt/links.py; das Bauskript reicht sie durch.
         from pyt.links import WEBSITE
