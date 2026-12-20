@@ -20,6 +20,7 @@ Was sich von Version zu Version geändert hat, das Neueste zuerst. Jeder Eintrag
 - The hint below the punch button names the keyboard shortcut first and the pedal second. On the orange of the running clock it is darker and easier to read.
 - The pencil symbols for “edit” and “by hand” are redrawn.
 - README: the three ways of punching (click, keyboard shortcut, pedal) are described side by side. A pedal that cannot send F13 simply sends the keyboard shortcut `Ctrl+Alt+Shift+P`.
+- Licences: the program code stays under the MIT license. Documentation and images are now under CC BY 4.0. The name and the logo, the clock character, are under neither licence; a modified version needs a name and a logo of its own. `NOTICE.md` sets out which licence applies to which part, and *Settings → About PYT* says it too.
 
 **Fixed**
 
@@ -39,6 +40,7 @@ Was sich von Version zu Version geändert hat, das Neueste zuerst. Jeder Eintrag
 - Der Hinweis unter der Stempeltaste nennt zuerst das Tastenkürzel, dann das Pedal. Auf dem Orange der laufenden Uhr ist er dunkler und besser lesbar.
 - Die Stift-Symbole für «Ändern» und «von Hand» sind neu gezeichnet.
 - README: Die drei Wege zu stempeln (Klick, Tastenkürzel, Pedal) stehen gleichwertig nebeneinander. Ein Pedal, das kein F13 senden kann, sendet einfach das Tastenkürzel `Ctrl+Alt+Shift+P`.
+- Lizenzen: Der Programmcode bleibt unter der MIT-Lizenz. Dokumentation und Bilder stehen neu unter CC BY 4.0. Der Name und das Logo, die Uhrfigur, stehen unter keiner der beiden Lizenzen; eine veränderte Fassung braucht einen eigenen Namen und ein eigenes Logo. Welche Lizenz für welchen Teil gilt, steht in `NOTICE.md`, kurz auch unter *Einstellungen → Über PYT*.
 
 **Behoben**
 

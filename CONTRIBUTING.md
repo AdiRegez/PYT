@@ -36,7 +36,7 @@ All visible texts are in `web/lang/<code>.json`; the program window and the web 
 - Python 3.11 or newer, no additional packages. The comments in the code are in German; English comments are fine in new code.
 - Run the tests before a pull request: `py -m unittest discover -s tests -t .` (or double-click `Tests-ausfuehren.bat`). The last line has to say `OK`.
 - GitHub then builds and checks the Windows edition by itself.
-- By contributing you agree that your contribution is published under the MIT license of the project.
+- By contributing you agree that your contribution is published under the licences of the project: code under the MIT license, documentation and images under CC BY 4.0 (see `NOTICE.md`).
 
 ## Deutsch
 
@@ -74,4 +74,4 @@ Alle sichtbaren Texte stehen in `web/lang/<kürzel>.json`; Programmfenster und S
 - Python 3.11 oder neuer, keine zusätzlichen Pakete. Die Kommentare im Code sind deutsch; in neuem Code sind englische Kommentare in Ordnung.
 - Vor einem Pull Request die Tests laufen lassen: `py -m unittest discover -s tests -t .` (oder `Tests-ausfuehren.bat` doppelklicken). Am Ende muss `OK` stehen.
 - GitHub baut und prüft danach die Windows-Fassung von selbst.
-- Mit einem Beitrag bist du einverstanden, dass er unter der MIT-Lizenz des Projekts veröffentlicht wird.
+- Mit einem Beitrag bist du einverstanden, dass er unter den Lizenzen des Projekts veröffentlicht wird: Code unter der MIT-Lizenz, Dokumentation und Bilder unter CC BY 4.0 (siehe `NOTICE.md`).

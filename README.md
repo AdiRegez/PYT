@@ -228,7 +228,8 @@ PYT-starten.bat        start on Windows without a console window
 PYT-Diagnose.bat       start with a console window, for troubleshooting
 Tests-ausfuehren.bat   runs the automated tests
 Setup-bauen.bat        builds the setup file and the portable edition for Windows
-LICENSE                the license (MIT)
+LICENSE                the license of the program code (MIT)
+NOTICE.md              which licence applies to which part; name and logo
 CHANGELOG.md           what changes from version to version
 CONTRIBUTING.md        reporting bugs, taking part, contributing a language
 SECURITY.md            reporting security problems in confidence
@@ -278,6 +279,8 @@ The logo is a clock character: an alarm clock with a face, arms and legs that is
 | `web/img/pause-*.svg` | the six break symbols |
 | `docs/logo.svg`, `docs/logo.png` | the logo with lettering |
 
+The name and the logo are under no licence, see [License](#license).
+
 The design borrows from comics and posters of the past: cream paper with halftone dots, dark blue outlines, hard drop shadows and the colors orange, red, turquoise and mustard yellow. Orange means “the clock is running”: punching in turns the panel with the counter orange and makes rays rise, in the web interface and in the program window alike. Important buttons are keys with a dark border and a base; they sink when pressed, and the punch key stays latched while the time is running. Numbers and headings are set in “PYT Display”, a version of the font Lilita One, the remaining text in Figtree. In the program window the small text uses the Windows font. Page and window follow the light or dark appearance of the operating system.
 
 ![The punch clock in dark appearance](docs/en/punch-clock-dark.png)
@@ -313,9 +316,13 @@ If PYT saves you work, you can support its development through [GitHub Sponsors]
 
 ## License
 
-PYT is free software under the MIT license. © 2026 Adrian Regez. You may use, share and modify PYT; the license text is in the file `LICENSE`.
+© 2026 Adrian Regez. PYT is free software: you may use, share and modify it. Which licence applies to which part is set out in [`NOTICE.md`](NOTICE.md). In short:
 
-Logo, clock character, break symbols and the other symbols, screenshots and texts were created specifically for PYT. None of the images and symbols comes from an image agency or a third-party icon collection. Like the program, they are under the MIT license.
+- **Program code:** MIT license; the license text is in the file `LICENSE`.
+- **Documentation and images** (this guide, the screenshots, the break symbols): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit them like this: *Adrian Regez, PYT – Punch Your Time, CC BY 4.0*.
+- **Name and logo:** “PYT”, “Punch Your Time” and the clock character are under neither licence. You may use them to refer to PYT. A modified version needs a name and a logo of its own.
+
+Logo, clock character, break symbols and the other symbols, screenshots and texts were created specifically for PYT. None of the images and symbols comes from an image agency or a third-party icon collection.
 
 **Fonts.** Both are under the SIL Open Font License 1.1; the license texts are in the folder `web/fonts`.
 

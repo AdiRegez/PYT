@@ -228,7 +228,8 @@ PYT-starten.bat        Start unter Windows ohne Konsolenfenster
 PYT-Diagnose.bat       Start mit Konsolenfenster, für die Fehlersuche
 Tests-ausfuehren.bat   führt die automatischen Tests aus
 Setup-bauen.bat        baut die Setup-Datei und die tragbare Fassung für Windows
-LICENSE                die Lizenz (MIT)
+LICENSE                die Lizenz des Programmcodes (MIT)
+NOTICE.md              welche Lizenz für welchen Teil gilt; Name und Logo
 CHANGELOG.md           was sich von Version zu Version ändert
 CONTRIBUTING.md        Fehler melden, mitmachen, eine Sprache beisteuern
 SECURITY.md            Sicherheitslücken vertraulich melden
@@ -278,6 +279,8 @@ Das Logo ist eine Uhrfigur: ein Wecker mit Gesicht, Armen und Beinen, den ein ro
 | `web/img/pause-*.svg` | die sechs Pausensymbole |
 | `docs/logo.svg`, `docs/logo.png` | das Logo mit Schriftzug |
 
+Name und Logo stehen unter keiner Lizenz, siehe [Lizenz](#lizenz).
+
 Die Gestaltung lehnt sich an Comics und Plakate von früher an: cremefarbenes Papier mit Rasterpunkten, dunkelblaue Konturen, harte Schlagschatten und die Farben Orange, Rot, Türkis und Senfgelb. Orange heisst «die Uhr läuft»: Wer einstempelt, färbt das Feld mit dem Zählwerk orange und lässt Strahlen aufgehen, in der Weboberfläche wie im Programmfenster. Wichtige Knöpfe sind Tasten mit dunklem Rand und einem Sockel; beim Drücken senken sie sich, und die Stempeltaste bleibt eingerastet, solange die Zeit läuft. Zahlen und Überschriften stehen in «PYT Display», einer Fassung der Schrift Lilita One, der übrige Text in Figtree. Im Programmfenster steht der kleine Text in der Schrift von Windows. Seite und Fenster folgen der hellen oder dunklen Darstellung des Betriebssystems.
 
 ![Die Stempeluhr in dunkler Darstellung](docs/stempeluhr-dunkel.png)
@@ -313,9 +316,13 @@ Wenn dir PYT Arbeit abnimmt, kannst du die Entwicklung über [GitHub Sponsors](h
 
 ## Lizenz
 
-PYT ist freie Software unter der MIT-Lizenz. © 2026 Adrian Regez. Du darfst PYT nutzen, weitergeben und verändern; der Lizenztext steht in der Datei `LICENSE`.
+© 2026 Adrian Regez. PYT ist freie Software: Du darfst es nutzen, weitergeben und verändern. Welche Lizenz für welchen Teil gilt, steht in [`NOTICE.md`](NOTICE.md). Kurz:
 
-Logo, Uhrfigur, Pausensymbole und die übrigen Symbole, Bildschirmfotos und Texte sind eigens für PYT erstellt. Keines der Bilder und Symbole stammt aus einer Bildagentur oder einer fremden Symbolsammlung. Sie stehen wie das Programm unter der MIT-Lizenz.
+- **Programmcode:** MIT-Lizenz, der Lizenztext steht in der Datei `LICENSE`.
+- **Dokumentation und Bilder** (diese Anleitung, die Bildschirmfotos, die Pausensymbole): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Nenn sie so: *Adrian Regez, PYT – Punch Your Time, CC BY 4.0*.
+- **Name und Logo:** «PYT», «Punch Your Time» und die Uhrfigur stehen unter keiner der beiden Lizenzen. Du darfst sie verwenden, um auf PYT hinzuweisen. Eine veränderte Fassung braucht einen eigenen Namen und ein eigenes Logo.
+
+Logo, Uhrfigur, Pausensymbole und die übrigen Symbole, Bildschirmfotos und Texte sind eigens für PYT erstellt. Keines der Bilder und Symbole stammt aus einer Bildagentur oder einer fremden Symbolsammlung.
 
 **Schriften.** Beide stehen unter der SIL Open Font License 1.1; die Lizenztexte liegen im Ordner `web/fonts`.
 

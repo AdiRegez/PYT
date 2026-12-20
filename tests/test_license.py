@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import re
 import struct
 import unittest
+from pathlib import PurePosixPath
 
 from .helpers import ROOT
 
@@ -51,6 +53,9 @@ class LicenseTests(unittest.TestCase):
         self.assertIn(f"Copyright (c) 2026 {self.AUTHOR}", text)
         self.assertIn("Permission is hereby granted, free of charge", text)
         self.assertIn('THE SOFTWARE IS PROVIDED "AS IS"', text)
+        # GitHub erkennt die Lizenz nur am unveränderten Wortlaut; die Ausnahmen stehen in NOTICE.md.
+        self.assertTrue(text.rstrip().endswith("OTHER DEALINGS IN THE\nSOFTWARE."))
+        self.assertNotIn("NOTICE", text)
 
     def test_program_names_author_and_license(self):
         self.assertEqual(pyt.__author__, self.AUTHOR)
@@ -61,8 +66,10 @@ class LicenseTests(unittest.TestCase):
         self.assertIn(f'<meta name="author" content="{self.AUTHOR}">', read("web", "index.html"))
         # Die Anleitung gibt es auf Englisch (README.md) und Deutsch (README.de.md); beide verweisen aufeinander.
         english, german = read("README.md"), read("README.de.md")
-        self.assertIn(f"MIT license. © 2026 {self.AUTHOR}", english)
-        self.assertIn(f"MIT-Lizenz. © 2026 {self.AUTHOR}", german)
+        self.assertIn(f"© 2026 {self.AUTHOR}. PYT is free software", english)
+        self.assertIn(f"© 2026 {self.AUTHOR}. PYT ist freie Software", german)
+        self.assertIn("**Program code:** MIT license", english)
+        self.assertIn("**Programmcode:** MIT-Lizenz", german)
         self.assertIn("[Deutsch](README.de.md)", english)
         self.assertIn("[English](README.md)", german)
         for code in ("de", "en"):
@@ -117,6 +124,53 @@ class LicenseTests(unittest.TestCase):
             self.assertNotIn("Lilita", table.get(name_id, ""), f"Feld {name_id}")
         self.assertIn("Juan Montoreano", table[0])
         self.assertIn("Open Font License", table[13])
+
+
+class NoticeTests(unittest.TestCase):
+    """NOTICE.md sagt, welche Lizenz für welchen Teil gilt: Code MIT, Dokumentation und Bilder CC BY 4.0,
+    Name und Logo keine. Die Liste der Dateien muss zum Projekt passen."""
+
+    def setUp(self):
+        self.notice = read("NOTICE.md")
+        english, german = self.notice.split("\n## Deutsch\n")
+        self.sections = {"en": english.split("\n## English\n")[1], "de": german}
+
+    @staticmethod
+    def paths(text):
+        return {item for item in re.findall(r"`([^`\s]+)`", text) if item.startswith(("web/", "docs/"))}
+
+    def test_both_languages_name_the_same_files(self):
+        self.assertEqual(self.paths(self.sections["en"]), self.paths(self.sections["de"]))
+        for section in self.sections.values():
+            self.assertIn("https://creativecommons.org/licenses/by/4.0/", section)
+            self.assertIn("CC BY 4.0", section)
+
+    def test_every_named_file_exists(self):
+        for pattern in self.paths(self.notice):
+            with self.subTest(pattern=pattern):
+                self.assertTrue(list(ROOT.glob(pattern)), f"{pattern} passt auf keine Datei")
+
+    def test_every_image_of_the_interface_is_assigned(self):
+        # Kommt ein Bild dazu, muss NOTICE.md sagen, ob es zum Logo gehört oder unter CC BY 4.0 steht.
+        patterns = self.paths(self.notice)
+        for path in sorted((ROOT / "web" / "img").iterdir()):
+            relative = PurePosixPath(path.relative_to(ROOT).as_posix())
+            with self.subTest(file=str(relative)):
+                self.assertTrue(any(relative.match(pattern) for pattern in patterns), f"{relative} fehlt in NOTICE.md")
+
+    def test_guides_and_about_section_say_the_same(self):
+        for name in ("README.md", "README.de.md", "CONTRIBUTING.md"):
+            with self.subTest(file=name):
+                text = read(name)
+                self.assertIn("NOTICE.md", text)
+                self.assertIn("CC BY 4.0", text)
+        for code in ("de", "en"):
+            with self.subTest(lang=code):
+                texts = json.loads(read("web", "lang", f"{code}.json"))
+                self.assertIn("{license}", texts["settings.license"])
+                self.assertIn("CC BY 4.0", texts["settings.license"])
+                self.assertIn("PYT", texts["settings.brand"])
+        self.assertIn("t('settings.brand')", read("web", "js", "views", "settings.js"))
 
 
 if __name__ == "__main__":

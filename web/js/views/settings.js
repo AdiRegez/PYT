@@ -174,6 +174,7 @@ export function mount(container) {
           h('div', { class: 'about__text' },
             h('p', null, t('settings.version', { version: data.version })),
             h('p', null, t('settings.license', { copyright: data.copyright, license: data.license })),
+            h('p', null, t('settings.brand')),
             h('p', null, t('settings.privacy')),
             h('p', { class: 'about__links' },
               outside('website', new URL(data.links.website).host),

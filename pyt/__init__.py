@@ -2,7 +2,8 @@
 
 Lokale Zeiterfassung mit Weboberfläche. Alle Daten bleiben auf diesem Computer.
 
-© 2026 Adrian Regez. Freie Software unter der MIT-Lizenz, siehe die Datei LICENSE.
+© 2026 Adrian Regez. Freie Software: Der Programmcode steht unter der MIT-Lizenz (Datei LICENSE).
+Für Dokumentation, Bilder, Name und Logo gilt, was in NOTICE.md steht.
 """
 
 __version__ = "1.0.0b3"
